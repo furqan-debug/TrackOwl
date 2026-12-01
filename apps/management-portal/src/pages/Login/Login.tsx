@@ -104,6 +104,9 @@ export function Login() {
       // We don't need to manually navigate yet; the reactive state will take care of rendering the next step.
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to authenticate');
+    } finally {
+      // On success the page moves on to the 2FA step. Left on, this kept that
+      // step's button disabled and reading "Verifying..." with nothing to verify.
       setLoading(false);
     }
   };
@@ -328,7 +331,7 @@ export function Login() {
                     <img
                       src={enrollData.totp.qr_code}
                       alt="TOTP QR Code"
-                      className="w-44 h-44"
+                      className="w-60 h-60 [image-rendering:pixelated]"
                     />
                   </div>
                   
