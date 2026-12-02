@@ -1801,20 +1801,10 @@ export default function App() {
   useEffect(() => {
     let cleanup: (() => void) | undefined;
     let timer: ReturnType<typeof setInterval> | undefined;
+    let pushTokenFn: (() => Promise<void>) | undefined;
     const visibilityHandler = () => {
       if (document.visibilityState === 'visible') {
-        getSupabase().then(async (sb: any) => {
-          const { data: { session } } = await sb.auth.getSession();
-          if (session?.access_token) {
-            trackerAPI.setAuthToken(session.access_token, SUPABASE_URL, SUPABASE_ANON_KEY);
-            return;
-          }
-          const refreshed = await sb.auth.refreshSession();
-          const refreshedToken = refreshed?.data?.session?.access_token;
-          if (refreshedToken) {
-            trackerAPI.setAuthToken(refreshedToken, SUPABASE_URL, SUPABASE_ANON_KEY);
-          }
-        });
+        pushTokenFn?.();
       }
     };
 
@@ -1822,7 +1812,8 @@ export default function App() {
       const pushLatestToken = async () => {
         try {
           const { data: { session } } = await sb.auth.getSession();
-          const nowSecs = Math.floor(Date.now() / 1000);
+          // Use server-adjusted clock so local clock skew behind UTC never hides an expired JWT.
+          const nowSecs = Math.floor(getTrueServerNow().getTime() / 1000);
           const expiresAt = session?.expires_at ?? 0;
           if (session?.access_token && (expiresAt - nowSecs > 300)) {
             trackerAPI.setAuthToken(session.access_token, SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -1832,7 +1823,7 @@ export default function App() {
           const refreshedToken = refreshed?.data?.session?.access_token;
           if (refreshedToken) {
             trackerAPI.setAuthToken(refreshedToken, SUPABASE_URL, SUPABASE_ANON_KEY);
-          } else if (session?.access_token) {
+          } else if (session?.access_token && expiresAt > nowSecs) {
             trackerAPI.setAuthToken(session.access_token, SUPABASE_URL, SUPABASE_ANON_KEY);
           }
         } catch (err) {
@@ -1840,6 +1831,7 @@ export default function App() {
         }
       };
 
+      pushTokenFn = pushLatestToken;
       await pushLatestToken();
 
       const { data: { subscription } } = sb.auth.onAuthStateChange((_event: string, nextSession: any) => {

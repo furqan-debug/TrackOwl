@@ -35,6 +35,7 @@ impl Default for TrackerCounts {
     }
 }
 
+
 // ─── Sample payload sent to React frontend ────────────────────────────────────
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct ActivitySample {
@@ -52,6 +53,7 @@ pub struct ActivitySample {
     /// "activity" stays re-answerable later instead of being baked in here.
     pub active_seconds: u32,
     pub is_offline: bool,
+    pub automation_app: Option<String>,
 }
 
 // ─── Screenshot payload ───────────────────────────────────────────────────────
@@ -300,6 +302,111 @@ pub fn get_active_window() -> (String, String) {
         ("Unknown".to_string(), "Unknown".to_string())
     }
 }
+
+
+#[cfg(not(feature = "app-store"))]
+fn pick_dominant_window(
+    counts: &mut std::collections::HashMap<(String, String), u32>,
+) -> (String, String) {
+    if counts.is_empty() {
+        return get_active_window();
+    }
+    let best_known = counts
+        .iter()
+        .filter(|((app, _), _)| !app.is_empty() && app != "Unknown")
+        .max_by_key(|(_, c)| *c)
+        .map(|(k, _)| k.clone());
+    let chosen = best_known.unwrap_or_else(|| {
+        counts
+            .iter()
+            .max_by_key(|(_, c)| *c)
+            .map(|(k, _)| k.clone())
+            .unwrap_or_else(|| ("Unknown".to_string(), "Unknown".to_string()))
+    });
+    counts.clear();
+    chosen
+}
+
+// ─── Background automation / auto-clicker process detection (In-process) ──────
+// Uses `sysinfo` (in-process OS APIs: CreateToolhelp32Snapshot / libproc / /proc)
+// with zero child process spawning. Strictly matches a curated watchlist of
+// auto-clickers, mouse jigglers, and macro recorders so irrelevant OS/background
+// processes are never recorded.
+const AUTOMATION_CONTAINS_SIGNATURES: &[(&str, &str)] = &[
+    ("freemouseclicker", "Free Mouse Clicker"),
+    ("freeautoclicker", "Free Auto Clicker"),
+    ("opautoclicker", "OP Auto Clicker"),
+    ("gsautoclicker", "GS Auto Clicker"),
+    ("murgaa", "MurGaa Auto Clicker"),
+    ("maxautoclicker", "Max Auto Clicker"),
+    ("multiclicker", "MultiClicker"),
+    ("xclicker", "XClicker"),
+    ("automouseclick", "Auto Mouse Click"),
+    ("tinytask", "TinyTask"),
+    ("jitbit", "Jitbit Macro Recorder"),
+    ("mouserecorder", "Mouse Recorder"),
+    ("axife", "Axife Mouse Recorder"),
+    ("ghostmouse", "GhostMouse"),
+    ("autohotkey", "AutoHotkey"),
+    ("xmousebuttoncontrol", "X-Mouse Button Control"),
+    ("movemouse", "Move Mouse"),
+    ("mousejiggler", "Mouse Jiggler"),
+    ("mousejiggle", "Mouse Jiggler"),
+    ("clickermann", "Clickermann"),
+    ("pulover", "Pulover's Macro Creator"),
+    ("macrogamer", "MacroGamer"),
+    ("fastclicker", "FastClicker"),
+    ("autoclicker", "Auto Clicker"),
+];
+
+const AUTOMATION_EXACT_SIGNATURES: &[(&str, &str)] = &[
+    ("remouse", "ReMouse"),
+    ("caffeine", "Caffeine"),
+    ("nosleep", "NoSleep"),
+    ("amphetamine", "Amphetamine"),
+];
+
+fn match_automation_process(raw_name: &str) -> Option<&'static str> {
+    let lower = raw_name.to_lowercase();
+    let base = lower.strip_suffix(".exe").unwrap_or(&lower);
+    let norm: String = base.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    if norm.is_empty() {
+        return None;
+    }
+    for &(sig, label) in AUTOMATION_EXACT_SIGNATURES {
+        if norm == sig {
+            return Some(label);
+        }
+    }
+    for &(sig, label) in AUTOMATION_CONTAINS_SIGNATURES {
+        if norm.contains(sig) {
+            return Some(label);
+        }
+    }
+    None
+}
+
+/// Scans running processes in-process and returns a comma-separated list of
+/// any matched automation/auto-clicker/mouse-jiggler tools, or None.
+pub fn detect_automation_processes(sys: &mut sysinfo::System) -> Option<String> {
+    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+    let mut found: Vec<&'static str> = Vec::new();
+    for process in sys.processes().values() {
+        let name = process.name().to_string_lossy();
+        if let Some(label) = match_automation_process(&name) {
+            if !found.contains(&label) {
+                found.push(label);
+            }
+        }
+    }
+    if found.is_empty() {
+        None
+    } else {
+        found.sort_unstable();
+        Some(found.join(", "))
+    }
+}
+
 
 // ─── Browser domain extraction (native UIAutomation COM + title fallback) ─────
 // On Windows: calls UIAutomationCore.dll in-process (no child process spawned).
@@ -579,7 +686,12 @@ pub fn start_sample_loop_inner(
         // Use 200ms tick polling so pause/stop takes effect almost immediately
         let tick_ms: u64 = 200;
         let ticks_per_sample = (interval_ms / tick_ms) as u32;
+        let win_poll_ticks: u32 = 25; // Poll active foreground window every 5 seconds
         let mut ticks_elapsed: u32 = 0;
+        let track_apps = plan_type == "Premium" || plan_type == "Trial";
+        let mut sys = sysinfo::System::new();
+        let mut window_counts: std::collections::HashMap<(String, String), u32> =
+            std::collections::HashMap::new();
 
         // Block accumulator — groups 10 × 60s samples into one 10-minute BlockRecord
         let mut accumulator = crate::block_accumulator::BlockAccumulator::new(
@@ -621,6 +733,13 @@ pub fn start_sample_loop_inner(
             if !*running.lock().unwrap() { break; }
 
             ticks_elapsed += 1;
+
+            #[cfg(not(feature = "app-store"))]
+            if track_apps && ticks_elapsed % win_poll_ticks == 0 {
+                let win = get_active_window();
+                *window_counts.entry(win).or_insert(0) += 1;
+            }
+
             if ticks_elapsed < ticks_per_sample {
                 continue;
             }
@@ -638,15 +757,21 @@ pub fn start_sample_loop_inner(
             // In the App Store build, these fields are left empty; time, activity
             // percentage, and screenshots continue to function normally.
             #[cfg(not(feature = "app-store"))]
-            let (app_name, window_title) = if plan_type == "Premium" || plan_type == "Trial" {
-                get_active_window()
+            let (app_name, window_title) = if track_apps {
+                pick_dominant_window(&mut window_counts)
             } else {
                 (String::new(), String::new())
             };
             #[cfg(feature = "app-store")]
             let (app_name, window_title) = (String::new(), String::new());
+
+            let automation_app = if track_apps {
+                detect_automation_processes(&mut sys)
+            } else {
+                None
+            };
             
-            let domain = if plan_type == "Premium" || plan_type == "Trial" {
+            let domain = if track_apps {
                 if last_title.as_ref() == Some(&window_title) {
                     last_domain.clone().unwrap_or_default()
                 } else {
@@ -679,6 +804,7 @@ pub fn start_sample_loop_inner(
                 activity_percent,
                 active_seconds: active_secs,
                 is_offline: false,
+                automation_app,
             };
 
             // Emit to React UI (live 60s tick — provisional display only)
@@ -710,9 +836,10 @@ pub fn start_sample_loop_inner(
                         "activity_percent": sample.activity_percent,
                         "active_seconds":   sample.active_seconds,
                         "is_offline":       sample.is_offline,
+                        "automation_app":   sample.automation_app,
                     }]).to_string();
                     let token = auth_token.lock().unwrap().clone();
-                    let _ = crate::supabase_post(&cfg, "activity_samples", &body, token.as_deref(), Some("resolution=ignore-duplicates"));
+                    let _ = crate::supabase_post(&cfg, "activity_samples?on_conflict=session_id,recorded_at", &body, token.as_deref(), Some("resolution=ignore-duplicates"));
                 }
             }
 
@@ -736,15 +863,21 @@ pub fn start_sample_loop_inner(
             let activity_percent = ((active_secs as f32 / elapsed_secs) * 100.0).min(100.0) as i32;
 
             #[cfg(not(feature = "app-store"))]
-            let (app_name, window_title) = if plan_type == "Premium" || plan_type == "Trial" {
-                get_active_window()
+            let (app_name, window_title) = if track_apps {
+                pick_dominant_window(&mut window_counts)
             } else {
                 (String::new(), String::new())
             };
             #[cfg(feature = "app-store")]
             let (app_name, window_title) = (String::new(), String::new());
 
-            let domain = if plan_type == "Premium" || plan_type == "Trial" {
+            let automation_app = if track_apps {
+                detect_automation_processes(&mut sys)
+            } else {
+                None
+            };
+
+            let domain = if track_apps {
                 get_browser_domain(&app_name, &window_title)
             } else {
                 String::new()
@@ -762,6 +895,7 @@ pub fn start_sample_loop_inner(
                 activity_percent,
                 active_seconds: active_secs,
                 is_offline: false,
+                automation_app,
             };
 
             // Write final sample to cache / database
@@ -843,9 +977,10 @@ fn flush_block_record(
             "business_date":    block.business_date,
         }]).to_string();
         let token = auth_token.lock().unwrap().clone();
-        let _ = crate::supabase_post(cfg, "block_records", &body, token.as_deref(), Some("resolution=ignore-duplicates"));
+        let _ = crate::supabase_post(cfg, "block_records?on_conflict=session_id,block_start", &body, token.as_deref(), Some("resolution=ignore-duplicates"));
     }
 }
+
 
 // ─── Screenshot loop ───────────────────────────────────────────────────────────
 // Rolling-window rate limiter:
@@ -858,6 +993,48 @@ const SCREENSHOT_WINDOW_MS: i64 = 10 * 60 * 1000; // 10 minutes
 const MAX_SCREENSHOTS_PER_WINDOW: usize = 3;
 const SS_MIN_SLEEP_MS: u64 = 60_000;  // 1 minute  (minimum between checks)
 const SS_MAX_SLEEP_MS: u64 = 240_000; // 4 minutes (maximum between checks)
+
+/// Uploads JPEG screenshot bytes to Supabase Storage, retrying once after
+/// requesting a JWT refresh if Storage rejects the token with 400/401.
+fn upload_screenshot_with_retry(
+    cfg: &crate::SupabaseConfig,
+    storage_url: &str,
+    image_bytes: &[u8],
+    auth_token: &Arc<Mutex<Option<String>>>,
+) -> Result<(u16, Option<String>), String> {
+    let agent = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(15))
+        .build();
+
+    let send_with = |token: Option<&str>| {
+        let mut req = agent.post(storage_url)
+            .set("apikey", &cfg.anon_key)
+            .set("Content-Type", "image/jpeg");
+        if let Some(t) = token {
+            req = req.set("Authorization", &format!("Bearer {}", t));
+        }
+        req.send_bytes(image_bytes)
+    };
+
+    let initial_token = auth_token.lock().unwrap().clone();
+    match send_with(initial_token.as_deref()) {
+        Ok(resp) => Ok((resp.status(), initial_token)),
+        Err(ureq::Error::Status(code, resp)) if code == 400 || code == 401 => {
+            crate::notify_auth_error_if_needed();
+            thread::sleep(Duration::from_millis(1500));
+            let refreshed_token = auth_token.lock().unwrap().clone();
+            if refreshed_token.is_some() && refreshed_token != initial_token {
+                match send_with(refreshed_token.as_deref()) {
+                    Ok(retry_resp) => return Ok((retry_resp.status(), refreshed_token)),
+                    Err(retry_err) => return Err(format!("{}", retry_err)),
+                }
+            }
+            let body = resp.into_string().unwrap_or_default();
+            Err(format!("status {}: {}", code, body))
+        }
+        Err(e) => Err(format!("{}", e)),
+    }
+}
 
 /// Captures, uploads, and logs a single screenshot unconditionally.
 /// Used for mandatory start/stop captures. Logs the timestamp to the
@@ -893,22 +1070,11 @@ pub fn take_mandatory_screenshot(
         return;
     };
 
-    let s_token = auth_token.lock().unwrap().clone();
-    let agent   = ureq::AgentBuilder::new()
-        .timeout(std::time::Duration::from_secs(15))
-        .build();
-    let mut req = agent.post(&storage_url)
-        .set("apikey", &cfg.anon_key)
-        .set("Content-Type", "image/jpeg");
-    if let Some(token) = &s_token {
-        req = req.set("Authorization", &format!("Bearer {}", token));
-    }
-
-    match req.send_bytes(image_bytes.as_slice()) {
-        Ok(resp) => {
+    match upload_screenshot_with_retry(cfg, &storage_url, &image_bytes, auth_token) {
+        Ok((status, used_token)) => {
             println!(
                 "[tracker] ✅ Mandatory {} screenshot UPLOADED. Status: {} | Path: {}",
-                label, resp.status(), filename
+                label, status, filename
             );
             let _ = app.emit("screenshot-captured", {});
 
@@ -926,18 +1092,14 @@ pub fn take_mandatory_screenshot(
                 "recorded_at": recorded_at,
                 "file_url": filename,
             }).to_string();
-            let _ = crate::supabase_post(cfg, "screenshots", &body, s_token.as_deref(), None);
+            let _ = crate::supabase_post(cfg, "screenshots", &body, used_token.as_deref(), None);
         }
         Err(e) => {
-            if let ureq::Error::Status(code, _) = &e {
-                if *code == 401 || *code == 400 {
-                    crate::notify_auth_error_if_needed();
-                }
-            }
             eprintln!("[tracker] ❌ Mandatory {} screenshot UPLOAD FAILED: {}", label, e);
         }
     }
 }
+
 
 pub fn start_screenshot_loop(
     app: AppHandle,
@@ -1029,22 +1191,11 @@ pub fn start_screenshot_loop(
 
                 use base64::Engine;
                 if let Ok(image_bytes) = base64::engine::general_purpose::STANDARD.decode(&base64_data) {
-                    let s_token = auth_token.lock().unwrap().clone();
-                    let agent = ureq::AgentBuilder::new()
-                        .timeout(std::time::Duration::from_secs(15))
-                        .build();
-                    let mut req = agent.post(&storage_url)
-                        .set("apikey", &cfg.anon_key)
-                        .set("Content-Type", "image/jpeg");
-                    if let Some(token) = &s_token {
-                        req = req.set("Authorization", &format!("Bearer {}", token));
-                    }
-
-                    match req.send_bytes(image_bytes.as_slice()) {
-                        Ok(resp) => {
+                    match upload_screenshot_with_retry(&cfg, &storage_url, &image_bytes, &auth_token) {
+                        Ok((status, used_token)) => {
                             println!(
                                 "[tracker] ✅ Screenshot UPLOADED. Status: {} | Path: {}",
-                                resp.status(), filename
+                                status, filename
                             );
                             let _ = app.emit("screenshot-captured", {});
 
@@ -1067,14 +1218,9 @@ pub fn start_screenshot_loop(
                                 "recorded_at": recorded_at,
                                 "file_url": filename,
                             }).to_string();
-                            let _ = crate::supabase_post(&cfg, "screenshots", &body, s_token.as_deref(), None);
+                            let _ = crate::supabase_post(&cfg, "screenshots", &body, used_token.as_deref(), None);
                         }
                         Err(e) => {
-                            if let ureq::Error::Status(code, _) = &e {
-                                if *code == 401 || *code == 400 {
-                                    crate::notify_auth_error_if_needed();
-                                }
-                            }
                             eprintln!("[tracker] ❌ Screenshot UPLOAD FAILED for {}: {}", filename, e);
                             // Do NOT log timestamp — failed upload shouldn't count against the limit
                         }
@@ -1198,5 +1344,35 @@ fn capture_screenshot() -> Option<String> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::match_automation_process;
+
+    #[test]
+    fn matches_known_automation_processes() {
+        assert_eq!(match_automation_process("FreeMouseClicker.exe"), Some("Free Mouse Clicker"));
+        assert_eq!(match_automation_process("OPAutoClicker-3.0.exe"), Some("OP Auto Clicker"));
+        assert_eq!(match_automation_process("GSAutoClicker.exe"), Some("GS Auto Clicker"));
+        assert_eq!(match_automation_process("AutoHotkeyU64.exe"), Some("AutoHotkey"));
+        assert_eq!(match_automation_process("TinyTask.exe"), Some("TinyTask"));
+        assert_eq!(match_automation_process("MouseJiggler.exe"), Some("Mouse Jiggler"));
+        assert_eq!(match_automation_process("MoveMouse.exe"), Some("Move Mouse"));
+        assert_eq!(match_automation_process("XMouseButtonControl.exe"), Some("X-Mouse Button Control"));
+        assert_eq!(match_automation_process("GhostMouse.exe"), Some("GhostMouse"));
+        assert_eq!(match_automation_process("ReMouse.exe"), Some("ReMouse"));
+        assert_eq!(match_automation_process("Caffeine.exe"), Some("Caffeine"));
+    }
+
+    #[test]
+    fn ignores_normal_and_system_processes() {
+        assert_eq!(match_automation_process("chrome.exe"), None);
+        assert_eq!(match_automation_process("svchost.exe"), None);
+        assert_eq!(match_automation_process("explorer.exe"), None);
+        assert_eq!(match_automation_process("caffeinate"), None);
+        assert_eq!(match_automation_process("Teams.exe"), None);
+    }
+}
+
 
 
