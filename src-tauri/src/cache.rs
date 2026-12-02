@@ -31,6 +31,7 @@ pub struct CachedSample {
     pub active_seconds: Option<u32>,
     pub is_offline: bool,
     pub synced: bool,
+    pub automation_app: Option<String>,
 }
 
 // ─── DB path ───────────────────────────────────────────────────────────────────
@@ -104,6 +105,9 @@ pub fn init_db() -> rusqlite::Result<Connection> {
         if !table_info.contains(&"active_seconds".to_string()) {
             let _ = conn.execute("ALTER TABLE activity_samples ADD COLUMN active_seconds INTEGER", []);
         }
+        if !table_info.contains(&"automation_app".to_string()) {
+            let _ = conn.execute("ALTER TABLE activity_samples ADD COLUMN automation_app TEXT", []);
+        }
     }
 
     conn.execute_batch(
@@ -120,7 +124,8 @@ pub fn init_db() -> rusqlite::Result<Connection> {
             activity_percent INTEGER NOT NULL DEFAULT 0,
             active_seconds   INTEGER,
             is_offline       INTEGER NOT NULL DEFAULT 0,
-            synced           INTEGER NOT NULL DEFAULT 0
+            synced           INTEGER NOT NULL DEFAULT 0,
+            automation_app   TEXT
         );
         CREATE INDEX IF NOT EXISTS idx_synced ON activity_samples(synced);
         CREATE TABLE IF NOT EXISTS screenshot_log (
@@ -196,13 +201,14 @@ pub fn prune_screenshot_log(conn: &Connection) {
 pub fn cache_sample(conn: &Connection, sample: &ActivitySample) -> rusqlite::Result<()> {
     conn.execute(
         "INSERT INTO activity_samples
-             (session_id, recorded_at, mouse_clicks, key_presses, app_name, window_title, domain, idle, activity_percent, active_seconds, is_offline, synced)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0)",
+             (session_id, recorded_at, mouse_clicks, key_presses, app_name, window_title, domain, idle, activity_percent, active_seconds, is_offline, synced, automation_app)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, ?12)",
         params![
             sample.session_id, sample.recorded_at, sample.mouse_clicks,
             sample.key_presses, sample.app_name, sample.window_title,
             sample.domain, sample.idle as i32, sample.activity_percent,
             sample.active_seconds, sample.is_offline as i32,
+            sample.automation_app,
         ],
     )?;
     Ok(())
@@ -212,7 +218,7 @@ pub fn get_unsynced_samples(conn: &Connection) -> rusqlite::Result<Vec<CachedSam
     let mut stmt = conn.prepare(
         "SELECT id, session_id, recorded_at, mouse_clicks, key_presses,
                 app_name, window_title, domain, idle, activity_percent, is_offline, synced,
-                active_seconds
+                active_seconds, automation_app
          FROM activity_samples WHERE synced = 0 ORDER BY id ASC LIMIT 50"
     )?;
     let rows = stmt.query_map([], |row| {
@@ -230,6 +236,7 @@ pub fn get_unsynced_samples(conn: &Connection) -> rusqlite::Result<Vec<CachedSam
             is_offline: row.get::<_, i32>(10)? != 0,
             synced: row.get::<_, i32>(11)? != 0,
             active_seconds: row.get::<_, Option<u32>>(12)?,
+            automation_app: row.get::<_, Option<String>>(13)?,
         })
     })?;
     rows.collect()
@@ -360,12 +367,13 @@ pub fn sync_once(
             "activity_percent": s.activity_percent,
             "active_seconds":   s.active_seconds,
             "is_offline":       s.is_offline || is_delayed,
+            "automation_app":   s.automation_app,
         })
     }).collect();
 
     let body = serde_json::json!(payload).to_string();
 
-    match crate::supabase_post(cfg, "activity_samples", &body, Some(&token), Some("resolution=ignore-duplicates")) {
+    match crate::supabase_post(cfg, "activity_samples?on_conflict=session_id,recorded_at", &body, Some(&token), Some("resolution=ignore-duplicates")) {
         Ok(_) => {
             let ids: Vec<i64> = samples.iter().map(|s| s.id).collect();
             if let Err(e) = mark_synced(conn, &ids) {
@@ -472,12 +480,13 @@ pub fn sync_from_arc(
             "activity_percent": s.activity_percent,
             "active_seconds":   s.active_seconds,
             "is_offline":       s.is_offline || is_delayed,
+            "automation_app":   s.automation_app,
         })
     }).collect();
 
     let body = serde_json::json!(payload).to_string();
 
-    match crate::supabase_post(cfg, "activity_samples", &body, Some(&token), Some("resolution=ignore-duplicates")) {
+    match crate::supabase_post(cfg, "activity_samples?on_conflict=session_id,recorded_at", &body, Some(&token), Some("resolution=ignore-duplicates")) {
         Ok(_) => {
             let ids: Vec<i64> = samples.iter().map(|s| s.id).collect();
             let mut db_lock = db_arc.lock().unwrap(); // RE-ACQUIRE lock just to mark synced

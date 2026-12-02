@@ -14,7 +14,8 @@ export type HighlightKind =
     | 'input_pattern'
     | 'app_mix'
     | 'focus'
-    | 'non_productive';
+    | 'non_productive'
+    | 'automation_app';
 
 export type HighlightSeverity = 'critical' | 'warning' | 'info' | 'positive';
 

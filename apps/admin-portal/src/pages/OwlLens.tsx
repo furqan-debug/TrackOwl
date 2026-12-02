@@ -39,6 +39,7 @@ const KIND_LABEL: Record<HighlightKind, string> = {
     app_mix: 'Unfamiliar apps used',
     focus: 'Strong focus stretch',
     non_productive: 'Non-productive sites',
+    automation_app: 'Automation / auto-clicker detected',
 };
 
 const KIND_CATEGORY: Record<HighlightKind, string> = {
@@ -50,6 +51,7 @@ const KIND_CATEGORY: Record<HighlightKind, string> = {
     app_mix: 'Apps & Websites',
     focus: 'Focus',
     non_productive: 'Apps & Websites',
+    automation_app: 'Activity',
 };
 
 function highlightTitle(h: OwlLensHighlight): string {
@@ -93,6 +95,7 @@ function sourceLink(h: OwlLensHighlight): { label: string; to: string } {
             return { label: 'Open Timesheets', to: `/dashboard/timesheets${q}` };
         case 'app_mix':
         case 'non_productive':
+        case 'automation_app':
             return { label: 'Open Apps & URLs', to: `/dashboard/activity/apps${q}` };
         case 'low_input':
         case 'input_pattern':
@@ -651,6 +654,7 @@ function baselineSourceLabel(h: OwlLensHighlight): string {
     }
     if (h.kind === 'idle') return 'Company idle auto-stop rule';
     if (h.kind === 'non_productive') return 'Company restricted sites policy';
+    if (h.kind === 'automation_app') return 'Prohibited automation / auto-clicker detection';
     return 'Standard workplace rule';
 }
 
@@ -837,6 +841,17 @@ function evidenceFor(h: OwlLensHighlight, isToday: boolean, fmtTime: (iso: strin
                     varianceText: `+${run - usualRun} min longer than normal`,
                 };
             }
+            break;
+        }
+        case 'automation_app': {
+            const detected = typeof e.apps === 'string' && e.apps ? e.apps : (app || 'Automation tool');
+            const fgApp = typeof e.foreground_app === 'string' ? e.foreground_app : '';
+            tile(true, 'Detected App', detected, 'Running in session');
+            tile(!!fgApp, 'Active Window', fgApp, 'Focused at detection');
+            tile(has('clicks'), 'Mouse Clicks', count(e.clicks), 'In that minute');
+            tile(has('keystrokes'), 'Keystrokes', count(e.keystrokes), 'In that minute');
+            stat = detected;
+            why = `${detected} was detected running on this computer${fgApp ? ` while ${fgApp} was in focus` : ''}. Auto-clickers, mouse jigglers, and macro recorders generate artificial activity while away from the keyboard.`;
             break;
         }
         case 'non_productive': {

@@ -352,7 +352,7 @@ pub fn sync_blocks(
 
     let body = serde_json::json!(payload).to_string();
 
-    match crate::supabase_post(cfg, "block_records", &body, Some(auth_token), Some("resolution=ignore-duplicates")) {
+    match crate::supabase_post(cfg, "block_records?on_conflict=session_id,block_start", &body, Some(auth_token), Some("resolution=ignore-duplicates")) {
         Ok(_) => {
             if let Err(e) = mark_blocks_synced(conn, &ids) {
                 eprintln!("[blocks] mark_synced error: {}", e);

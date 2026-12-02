@@ -47,7 +47,7 @@ serve(async (req) => {
     let from = 0;
     while (true) {
         const { data, error } = await supabase.from('activity_samples')
-            .select('session_id, app_name, domain, window_title, recorded_at, idle')
+            .select('session_id, app_name, domain, window_title, recorded_at, idle, automation_app')
             .in('session_id', sessionIds)
             .gte('recorded_at', start)
             .lte('recorded_at', end)
@@ -115,16 +115,27 @@ serve(async (req) => {
 
     productiveSamples.forEach(s => {
         const app = (s.app_name || '').trim();
-        if (!app || app.toLowerCase() === 'program manager') return;
+        if (app && app.toLowerCase() !== 'program manager') {
+            const domain = (s.domain || '').trim();
+            const window_title = (s.window_title || '').trim();
+            const key = `${app}|${domain}|${window_title}`;
 
-        const domain = (s.domain || '').trim();
-        const window_title = (s.window_title || '').trim();
-        const key = `${app}|${domain}|${window_title}`;
-
-        if (!appCounts.has(key)) {
-            appCounts.set(key, { app, domain, window_title, count: 0 });
+            if (!appCounts.has(key)) {
+                appCounts.set(key, { app, domain, window_title, count: 0 });
+            }
+            appCounts.get(key)!.count++;
         }
-        appCounts.get(key)!.count++;
+
+        // Also include any background automation/auto-clicker app detected during this sample
+        const autoApps = (s.automation_app || '').split(',').map((a: string) => a.trim()).filter(Boolean);
+        autoApps.forEach((autoApp: string) => {
+            if (autoApp.toLowerCase() === app.toLowerCase()) return;
+            const autoKey = `${autoApp}||`;
+            if (!appCounts.has(autoKey)) {
+                appCounts.set(autoKey, { app: autoApp, domain: '', window_title: '', count: 0 });
+            }
+            appCounts.get(autoKey)!.count++;
+        });
     });
 
     const results = Array.from(appCounts.values()).map(({ app, domain, window_title, count }) => {
