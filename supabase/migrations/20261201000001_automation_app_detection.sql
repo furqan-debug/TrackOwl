@@ -63,6 +63,7 @@ DECLARE
   v_fg_app    text;
   v_detail    text;
   v_evidence  jsonb;
+  v_jwt_role  text;
 BEGIN
   IF NEW.automation_app IS NULL OR btrim(NEW.automation_app) = '' THEN
     RETURN NEW;
@@ -80,6 +81,20 @@ BEGIN
     RETURN NEW;
   END IF;
 
+  -- Ownership guard: only service_role or the session's owning user may trigger
+  -- an Owl Lens highlight from an activity_samples insert.
+  v_jwt_role := COALESCE(
+    NULLIF(current_setting('request.jwt.claim.role', true), ''),
+    auth.jwt() ->> 'role',
+    ''
+  );
+  IF v_jwt_role <> 'service_role' THEN
+    IF auth.uid() IS NULL OR NOT public.is_my_user_id(v_member_id) THEN
+      RAISE EXCEPTION 'Insufficient privilege: session % does not belong to caller', NEW.session_id
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
   v_bdate  := (NEW.recorded_at AT TIME ZONE v_tz)::date;
   v_fg_app := COALESCE(NULLIF(btrim(NEW.app_name), ''), 'Desktop');
   v_detail := 'Automation / auto-clicker app detected: ' || NEW.automation_app
@@ -93,32 +108,34 @@ BEGIN
     'last_seen_at', NEW.recorded_at
   );
 
-  INSERT INTO public.owl_lens_highlights (
-    organization_id, member_id, business_date, kind, severity,
-    detail, evidence, baseline_source, window_start, window_end,
-    status, detected_at, updated_at
-  )
-  VALUES (
-    v_org_id, v_member_id, v_bdate, 'automation_app', 'critical',
-    v_detail, v_evidence, 'rule', NEW.recorded_at, NEW.recorded_at,
-    'active', now(), now()
-  )
-  ON CONFLICT (organization_id, member_id, kind, business_date) DO UPDATE
-  SET severity     = 'critical',
-      detail       = EXCLUDED.detail,
-      evidence     = EXCLUDED.evidence,
-      window_start = LEAST(COALESCE(public.owl_lens_highlights.window_start, EXCLUDED.window_start), EXCLUDED.window_start),
-      window_end   = GREATEST(COALESCE(public.owl_lens_highlights.window_end, EXCLUDED.window_end), EXCLUDED.window_end),
-      status       = CASE
-                       WHEN public.owl_lens_highlights.status IN ('acknowledged', 'dismissed', 'expected')
-                         THEN public.owl_lens_highlights.status
-                       ELSE 'active'
-                     END,
-      updated_at   = now();
+  BEGIN
+    INSERT INTO public.owl_lens_highlights (
+      organization_id, member_id, business_date, kind, severity,
+      detail, evidence, baseline_source, window_start, window_end,
+      status, detected_at, updated_at
+    )
+    VALUES (
+      v_org_id, v_member_id, v_bdate, 'automation_app', 'critical',
+      v_detail, v_evidence, 'rule', NEW.recorded_at, NEW.recorded_at,
+      'active', now(), now()
+    )
+    ON CONFLICT (organization_id, member_id, kind, business_date) DO UPDATE
+    SET severity     = 'critical',
+        detail       = EXCLUDED.detail,
+        evidence     = EXCLUDED.evidence,
+        window_start = LEAST(COALESCE(public.owl_lens_highlights.window_start, EXCLUDED.window_start), EXCLUDED.window_start),
+        window_end   = GREATEST(COALESCE(public.owl_lens_highlights.window_end, EXCLUDED.window_end), EXCLUDED.window_end),
+        status       = CASE
+                         WHEN public.owl_lens_highlights.status IN ('acknowledged', 'dismissed', 'expected')
+                           THEN public.owl_lens_highlights.status
+                         ELSE 'active'
+                       END,
+        updated_at   = now();
+  EXCEPTION WHEN OTHERS THEN
+    -- Never block activity_samples ingestion if highlight upsert fails
+    NULL;
+  END;
 
-  RETURN NEW;
-EXCEPTION WHEN OTHERS THEN
-  -- Never block activity_samples ingestion if highlight creation fails
   RETURN NEW;
 END;
 $$;
@@ -129,3 +146,20 @@ CREATE TRIGGER trg_owl_lens_automation_sample
   FOR EACH ROW
   WHEN (NEW.automation_app IS NOT NULL AND btrim(NEW.automation_app) <> '')
   EXECUTE FUNCTION public.owl_lens_on_automation_sample();
+
+-- Replace permissive activity_samples INSERT policies with session-ownership checks
+DROP POLICY IF EXISTS authenticated_insert_activity ON public.activity_samples;
+DROP POLICY IF EXISTS activity_insert_all ON public.activity_samples;
+CREATE POLICY authenticated_insert_activity
+  ON public.activity_samples
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    auth.role() = 'service_role'
+    OR EXISTS (
+      SELECT 1
+      FROM public.sessions s
+      WHERE s.id = session_id
+        AND public.is_my_user_id(s.user_id)
+    )
+  );
