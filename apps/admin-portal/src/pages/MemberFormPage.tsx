@@ -221,21 +221,38 @@ export function MemberFormPage() {
     const navigate = useNavigate();
     const { profile: currentUserProfile } = useAuth();
 
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const requestedTab = searchParams.get('tab');
 
-    const initialTab = (
-        TAB_CONFIG.find(
-            (t) => t.id.toLowerCase() === requestedTab?.toLowerCase()
-        )?.id || 'General'
-    ) as TabId;
+    const resolveTab = (tabName: string | null): TabId =>
+        (TAB_CONFIG.find(
+            (t) => t.id.toLowerCase() === tabName?.toLowerCase()
+        )?.id || 'General') as TabId;
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [saveSuccess, setSaveSuccess] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState<TabId>(initialTab);
+    const [activeTab, setActiveTab] = useState<TabId>(() => resolveTab(requestedTab));
+
+    useEffect(() => {
+        if (requestedTab) {
+            setActiveTab(resolveTab(requestedTab));
+        }
+    }, [requestedTab]);
+
+    const handleTabChange = (tabId: TabId) => {
+        setActiveTab(tabId);
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                next.set('tab', tabId);
+                return next;
+            },
+            { replace: true }
+        );
+    };
 
     // Form State
     const [fullName, setFullName] = useState('');
@@ -486,7 +503,7 @@ export function MemberFormPage() {
             setError(scheduleProblem);
             // Send them to the tab holding the fields they need to change,
             // otherwise the banner names a control they cannot see.
-            setActiveTab('Limits');
+            handleTabChange('Limits');
             return;
         }
 
@@ -704,14 +721,9 @@ export function MemberFormPage() {
                     >
                         {/* Member card */}
                         <div className="p-5 sm:p-6 bg-surface/60 backdrop-blur-md border border-border/60 rounded-3xl shadow-shell-md">
-                            <div className="flex flex-col items-center text-center gap-5">
-                                <div className="relative group cursor-pointer">
-                                    <motion.div
-                                        className="absolute -inset-2 rounded-[1.4rem] border-2 border-dashed border-primary/30"
-                                        
-                                    />
-
-                                    <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-primary text-3xl font-black border border-primary/30 shadow-shell-md overflow-hidden relative z-10 transition-transform group-hover:scale-105">
+                            <div className="flex flex-col items-center text-center gap-4">
+                                <div className="p-1.5 rounded-[1.35rem] border-2 border-dashed border-primary/30 group cursor-pointer">
+                                    <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-primary text-3xl font-black border border-primary/30 shadow-shell-md overflow-hidden transition-transform group-hover:scale-[1.03]">
                                         {avatarUrl ? (
                                             <SecureImage
                                                 path={avatarUrl}
@@ -722,16 +734,16 @@ export function MemberFormPage() {
                                             initials
                                         )}
                                     </div>
+                                </div>
 
-                                    <div
-                                        className={clsx(
-                                            'absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-lg text-[10px] font-black border tracking-[0.1em] shadow-shell-sm z-20',
-                                            ROLE_COLORS[role] ||
-                                            ROLE_COLORS['User']
-                                        )}
-                                    >
-                                        {role.toUpperCase()}
-                                    </div>
+                                <div
+                                    className={clsx(
+                                        'inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-black border tracking-[0.1em] shadow-shell-sm',
+                                        ROLE_COLORS[role] ||
+                                        ROLE_COLORS['User']
+                                    )}
+                                >
+                                    {role.toUpperCase()}
                                 </div>
 
                                 <div className="min-w-0 max-w-full">
@@ -788,8 +800,9 @@ export function MemberFormPage() {
                                 return (
                                     <button
                                         key={tab.id}
+                                        type="button"
                                         onClick={() =>
-                                            setActiveTab(tab.id)
+                                            handleTabChange(tab.id)
                                         }
                                         className={clsx(
                                             'w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-[13px] font-bold transition-all relative group overflow-hidden',
@@ -1421,51 +1434,55 @@ export function MemberFormPage() {
                                                 </div>
 
                                                 {idleEnabled && (
-                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 animate-in slide-in-from-top-2 duration-200">
-                                                        <FormField
-                                                            label="Idle Threshold (Minutes)"
-                                                            value={idleLimit}
-                                                            onChange={
-                                                                setIdleLimit
-                                                            }
-                                                            type="number"
-                                                            icon={
-                                                                <Clock className="w-4 h-4" />
-                                                            }
-                                                            placeholder="10"
-                                                        />
+                                                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 animate-in slide-in-from-top-2 duration-200">
+                                                        <div className="md:col-span-5 min-w-0">
+                                                            <FormField
+                                                                label="Idle Threshold (Minutes)"
+                                                                value={idleLimit}
+                                                                onChange={
+                                                                    setIdleLimit
+                                                                }
+                                                                type="number"
+                                                                icon={
+                                                                    <Clock className="w-4 h-4" />
+                                                                }
+                                                                placeholder="10"
+                                                            />
+                                                        </div>
 
-                                                        <FormSelect
-                                                            label="Idle Time Handling"
-                                                            value={keepIdleMode}
-                                                            onChange={(
-                                                                val: string
-                                                            ) =>
-                                                                setKeepIdleMode(
-                                                                    val as
-                                                                    | 'prompt'
-                                                                    | 'always'
-                                                                    | 'never'
-                                                                )
-                                                            }
-                                                            icon={
-                                                                <Hourglass className="w-4 h-4" />
-                                                            }
-                                                            options={[
-                                                                {
-                                                                    label: 'Prompt user each time',
-                                                                    value: 'prompt',
-                                                                },
-                                                                {
-                                                                    label: 'Always keep idle time',
-                                                                    value: 'always',
-                                                                },
-                                                                {
-                                                                    label: 'Always discard idle time',
-                                                                    value: 'never',
-                                                                },
-                                                            ]}
-                                                        />
+                                                        <div className="md:col-span-7 min-w-0">
+                                                            <FormSelect
+                                                                label="Idle Time Handling"
+                                                                value={keepIdleMode}
+                                                                onChange={(
+                                                                    val: string
+                                                                ) =>
+                                                                    setKeepIdleMode(
+                                                                        val as
+                                                                        | 'prompt'
+                                                                        | 'always'
+                                                                        | 'never'
+                                                                    )
+                                                                }
+                                                                icon={
+                                                                    <Hourglass className="w-4 h-4" />
+                                                                }
+                                                                options={[
+                                                                    {
+                                                                        label: 'Prompt user each time',
+                                                                        value: 'prompt',
+                                                                    },
+                                                                    {
+                                                                        label: 'Always keep idle time',
+                                                                        value: 'always',
+                                                                    },
+                                                                    {
+                                                                        label: 'Always discard idle time',
+                                                                        value: 'never',
+                                                                    },
+                                                                ]}
+                                                            />
+                                                        </div>
                                                     </div>
                                                 )}
                                             </div>
@@ -1852,7 +1869,7 @@ export function MemberFormPage() {
                             </AnimatePresence>
 
                             {/* Bottom Save Button */}
-                            <div className="flex justify-end mt-8 pt-6 border-t border-border/60">
+                            <div className="flex justify-end mt-6 px-4 sm:px-6 lg:px-10 pt-6 border-t border-border/60">
                                 <button
                                     onClick={handleSave}
                                     disabled={saving || isRestrictedTarget || !fullName.trim()}
