@@ -234,7 +234,7 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                         return (
                             <div className="mb-4">
                                 {!effectiveCollapsed && (
-                                    <p className="px-4 text-[11px] font-bold text-white/40 mb-2 text-left uppercase tracking-[0.2em]">
+                                    <p className="px-4 text-[12px] font-medium text-white/80 mb-2 text-left">
                                         Intelligence
                                     </p>
                                 )}
@@ -282,7 +282,7 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                     })()}
 
                     {!effectiveCollapsed && (
-                        <p className="px-4 text-[11px] font-bold text-white/40 mb-2 text-left uppercase tracking-[0.2em]">Navigation</p>
+                        <p className="px-4 text-[12px] font-medium text-white/80 mb-2 text-left">Navigation</p>
                     )}
                     {filteredNav.map((group) => {
                         const hasChildren = group.children && group.children.length > 0;
@@ -299,13 +299,10 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                                         className={clsx(
                                             'group flex items-center rounded-xl text-[14px] font-bold transition-all',
                                             effectiveCollapsed ? 'justify-center p-2.5 w-full' : 'justify-between px-3.5 py-2.5 w-full',
-                                            // Collapsed, the group is the only thing standing in for
-                                            // the open page, so it takes the full active pill. Expanded,
-                                            // the child itself carries that — the group only needs its
-                                            // ICON marked, so the label stays neutral and the eye lands
-                                            // on the page you are actually on.
+                                            // Collapsed: active child highlights the parent. Expanded: child carries
+                                            // the active pill, so an expanded parent never gets a filled background.
                                             isChildActive && !isExpanded ? 'bg-[var(--bg-menu-active)] text-accent shadow-lg' :
-                                                isExpanded ? 'text-white bg-white/[0.05]' : 'text-[var(--sidebar-text)] hover:text-white hover:bg-white/5'
+                                                isExpanded ? 'text-white hover:bg-white/5' : 'text-[var(--sidebar-text)] hover:text-white hover:bg-white/5'
                                         )}
                                         aria-expanded={isExpanded}
                                     >
@@ -364,7 +361,7 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                                 )}
 
                                 {hasChildren && isExpanded && (
-                                    <div className="mt-1 pb-2 space-y-1 relative ml-[26px] border-l border-white/10 pl-4 animate-in slide-in-from-top-1 duration-200">
+                                    <div className="mt-1 pb-1.5 space-y-0.5 pl-7">
                                         {(() => {
                                             // Only the most specific sibling is active: both children
                                             // matched while on Apps & URLs, because Screenshots sits at
@@ -381,14 +378,14 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                                                     to={child.path}
                                                     onClick={() => onOverlayClose?.()}
                                                     className={clsx(
-                                                        'flex items-center justify-between px-3 py-2 text-[12px] rounded-lg transition-all group/child',
+                                                        'flex items-center justify-between px-3 py-2 text-[14px] rounded-lg transition-colors group/child',
                                                         isActive
-                                                            ? 'text-[var(--sidebar-text-active)] font-bold bg-white/[0.05]'
-                                                            : 'text-[var(--sidebar-text)] hover:bg-[var(--bg-surface-hover)]/10 hover:text-[var(--sidebar-text-active)]'
+                                                            ? 'text-[var(--sidebar-text-active)] font-medium bg-white/10'
+                                                            : 'text-[var(--sidebar-text)] font-normal hover:bg-white/5 hover:text-white'
                                                     )}
                                                 >
                                                     <div className="flex items-center gap-2">
-                                                        <span className="truncate tracking-tight font-bold text-[13px]">{child.name}</span>
+                                                        <span className="truncate">{child.name}</span>
                                                         {child.requiresPremium && !isPremium && (
                                                             <Lock className="w-3 h-3 text-accent/80" />
                                                         )}
@@ -442,7 +439,7 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                             <div className="min-w-0 flex-1">
                                 <p className="text-[14px] font-bold text-white truncate leading-none mb-1.5 group-hover:text-accent transition-colors">{profile?.full_name}</p>
                                 <div className="flex flex-col gap-1.5">
-                                    <span className="text-[9px] font-bold text-white/60 uppercase tracking-widest leading-none">View Profile</span>
+                                    <span className="text-[11px] font-medium text-white/70 leading-none">View profile</span>
                                     <span className="text-[10px] font-bold text-emerald-400 capitalize">{userRole}</span>
                                 </div>
                             </div>
@@ -457,10 +454,10 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                                 ) : (
                                     <div className="w-1.5 h-1.5 rounded-full bg-white/25 shrink-0" />
                                 )}
-                                <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest">
-                                    {organization?.subscription_status === 'None' 
-                                        ? 'No Active Plan' 
-                                        : `${isPremium ? (organization?.subscription_status === 'Trial' ? 'Trial' : 'Premium') : (organization?.plan_type || 'Basic')} Plan`}
+                                <span className="text-[12px] font-medium text-white/85">
+                                    {organization?.subscription_status === 'None'
+                                        ? 'No active plan'
+                                        : `${isPremium ? (organization?.subscription_status === 'Trial' ? 'Trial' : 'Premium') : (organization?.plan_type || 'Basic')} plan`}
                                 </span>
                             </div>
                             <button

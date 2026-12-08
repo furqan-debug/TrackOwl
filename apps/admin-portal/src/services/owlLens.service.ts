@@ -126,4 +126,60 @@ export const owlLensService = {
         const { error } = await supabase.rpc('owl_lens_end_trial', { p_org: organizationId });
         if (error) throw error;
     },
+
+    /** Active (un-ended) session user_ids so live timers can be marked "Still running". */
+    async fetchRunningMemberIds(organizationId: string): Promise<Set<string>> {
+        const { data, error } = await supabase
+            .from('sessions')
+            .select('user_id')
+            .eq('organization_id', organizationId)
+            .is('ended_at', null);
+        if (error) throw error;
+        return new Set((data || []).map((r: { user_id: string }) => r.user_id));
+    },
+
+    /** Up to 3 screenshots captured inside the flagged window for proof. */
+    async fetchWindowScreenshots(
+        organizationId: string,
+        memberId: string,
+        windowStart: string,
+        windowEnd: string,
+    ): Promise<{ path: string; recordedAt: string; activityPercent: number }[]> {
+        const { data, error } = await supabase
+            .from('screenshots')
+            .select('file_url, recorded_at')
+            .eq('organization_id', organizationId)
+            .eq('user_id', memberId)
+            .gte('recorded_at', windowStart)
+            .lte('recorded_at', windowEnd)
+            .order('recorded_at', { ascending: true })
+            .limit(3);
+        if (error) throw error;
+        return (data || []).map((s: { file_url: string; recorded_at: string }) => ({
+            path: s.file_url,
+            recordedAt: s.recorded_at,
+            activityPercent: 0,
+        }));
+    },
+
+    /** Count distinct days this member had the same highlight kind in the 7 days ending on businessDate. */
+    async fetchMemberKindWeekCount(
+        organizationId: string,
+        memberId: string,
+        kind: HighlightKind,
+        businessDate: string,
+    ): Promise<number> {
+        const [y, m, d] = businessDate.split('-').map(Number);
+        const startDate = new Date(Date.UTC(y!, m! - 1, d! - 6)).toISOString().slice(0, 10);
+        const { count, error } = await supabase
+            .from('owl_lens_highlights')
+            .select('id', { count: 'exact', head: true })
+            .eq('organization_id', organizationId)
+            .eq('member_id', memberId)
+            .eq('kind', kind)
+            .gte('business_date', startDate)
+            .lte('business_date', businessDate);
+        if (error) throw error;
+        return count ?? 0;
+    },
 };
