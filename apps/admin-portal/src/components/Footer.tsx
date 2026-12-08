@@ -1,5 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom';
 import HeaderLogo from '../assets/branding/header-2.svg';
+import { BLOG_POSTS } from '../data/blogPosts';
 
 interface FooterProps {
     /** Opens the page's contact dialog. Without it, Contact stays a mailto link. */
@@ -30,8 +31,8 @@ export function Footer({ onContactClick }: FooterProps = {}) {
     return (
         <footer className="bg-[#001338] pt-20 pb-10 relative z-10">
             <div className="mx-auto max-w-[1440px] xl:max-w-[1520px] px-6 lg:px-12">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-12 mb-16">
-                    <div>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-10 lg:gap-8 mb-16">
+                    <div className="lg:col-span-2">
                         <h4 className="text-white font-bold mb-6 tracking-wide">Product</h4>
                         <ul className="space-y-4 text-sm text-slate-400">
                             <li><a href="#features" onClick={(e) => handleAnchorClick(e, '#features')} className="hover:text-white transition-colors">Features</a></li>
@@ -41,7 +42,35 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                         </ul>
                     </div>
 
-                    <div>
+                    <div className="col-span-2 md:col-span-2 lg:col-span-4">
+                        <h4 className="text-white font-bold mb-6 tracking-wide">
+                            <Link to="/blog" className="hover:text-[#facc15] transition-colors">
+                                Blog
+                            </Link>
+                        </h4>
+                        <ul className="space-y-2.5 text-sm text-slate-400">
+                            {BLOG_POSTS.map((post) => (
+                                <li key={post.slug}>
+                                    <Link
+                                        to={`/blog/${post.slug}`}
+                                        className="hover:text-white transition-colors"
+                                    >
+                                        {post.shortTitle}
+                                    </Link>
+                                </li>
+                            ))}
+                            <li className="pt-1">
+                                <Link
+                                    to="/blog"
+                                    className="text-[#facc15] hover:underline font-medium transition-colors"
+                                >
+                                    View all articles &rarr;
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div className="lg:col-span-2">
                         <h4 className="text-white font-bold mb-6 tracking-wide">Company</h4>
                         <ul className="space-y-4 text-sm text-slate-400">
                             <li><a href="#" onClick={(e) => { e.preventDefault(); navigate('/about'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-white transition-colors">About us</a></li>
@@ -61,7 +90,7 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                         </ul>
                     </div>
 
-                    <div>
+                    <div className="lg:col-span-2">
                         <h4 className="text-white font-bold mb-6 tracking-wide">Legal</h4>
                         <ul className="space-y-4 text-sm text-slate-400">
                             <li><a href="#" onClick={(e) => { e.preventDefault(); navigate('/privacy'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-white transition-colors">Privacy policy</a></li>
@@ -70,7 +99,7 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                         </ul>
                     </div>
 
-                    <div>
+                    <div className="lg:col-span-2">
                         <h4 className="text-white font-bold mb-6 tracking-wide">Contact</h4>
                         <ul className="space-y-4 text-sm text-slate-400">
                             <li>

@@ -481,6 +481,15 @@ export function Landing() {
     }, []);
 
     useEffect(() => {
+        if (window.location.hash) {
+            const target = document.getElementById(window.location.hash.slice(1));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    }, []);
+
+    useEffect(() => {
         const handleScroll = () => {
             setIsScrolled(window.scrollY > 20);
             setShowScrollTop(window.scrollY > 400);

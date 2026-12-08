@@ -57,6 +57,8 @@ const Privacy = lazyPage(() => import('./pages/Privacy'), 'Privacy');
 const Terms = lazyPage(() => import('./pages/Terms'), 'Terms');
 const SecurityPolicy = lazyPage(() => import('./pages/SecurityPolicy'), 'SecurityPolicy');
 const About = lazyPage(() => import('./pages/About'), 'About');
+const Blog = lazyPage(() => import('./pages/Blog'), 'Blog');
+const BlogPost = lazyPage(() => import('./pages/BlogPost'), 'BlogPost');
 const Signup = lazyPage(() => import('./pages/Signup'), 'Signup');
 const Onboarding = lazyPage(() => import('./pages/Onboarding'), 'Onboarding');
 const AcceptInvite = lazyPage(() => import('./pages/AcceptInvite'), 'AcceptInvite');
@@ -170,6 +172,8 @@ function App() {
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/security" element={<SecurityPolicy />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/accept-invite" element={<AcceptInvite />} />
