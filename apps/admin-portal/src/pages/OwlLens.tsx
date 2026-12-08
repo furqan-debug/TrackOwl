@@ -944,38 +944,35 @@ function QueueItem({ h, selected, stat, fmtTime, onSelect }: {
                 onClick={onSelect}
                 aria-current={selected ? 'true' : undefined}
                 className={clsx(
-                    'w-full text-left p-3.5 transition-colors block border-l-[3px]',
+                    'w-full text-left px-3.5 py-2.5 transition-colors block border-l-2',
                     selected
-                        ? 'bg-surface dark:bg-surface-hover border-[#0B2559] dark:border-accent shadow-xs'
-                        : 'bg-transparent hover:bg-surface-hover/60 border-transparent'
+                        ? 'bg-[#0B2559]/[0.05] dark:bg-white/[0.06] border-[#0B2559] dark:border-accent'
+                        : 'bg-transparent hover:bg-surface-hover/50 border-transparent'
                 )}
             >
-                {/* Row 1: Severity dot, Alert Title, Timestamp */}
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                        <span className={clsx('w-2 h-2 rounded-full shrink-0', SEVERITY_DOT[h.severity])} aria-hidden />
+                        <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', SEVERITY_DOT[h.severity])} aria-hidden />
                         <span className={clsx(
-                            'text-xs truncate tracking-tight text-text-main',
-                            selected ? 'font-bold' : 'font-semibold'
+                            'text-[13px] truncate tracking-tight text-text-main',
+                            selected ? 'font-semibold' : 'font-medium'
                         )}>
                             {highlightTitle(h)}
                         </span>
                     </div>
-                    <span className="text-[11px] text-text-muted tabular-nums shrink-0">
+                    <span className="text-[11px] text-text-muted/80 tabular-nums shrink-0">
                         {fmtTime(h.detected_at)}
                     </span>
                 </div>
 
-                {/* Row 2: Member Name */}
-                <div className="mt-1 pl-4 text-xs text-text-muted font-medium truncate">
-                    {h.member_name}
-                </div>
-
-                {/* Row 3: Relevant Metric & Category */}
-                <div className="mt-0.5 pl-4 text-[11px] text-text-muted/80 truncate flex items-center gap-1.5">
-                    {stat && <span className="font-medium text-text-main/90 tabular-nums">{stat}</span>}
-                    {stat && <span>·</span>}
-                    <span>{KIND_CATEGORY[h.kind]}</span>
+                <div className="mt-0.5 pl-3.5 text-[12px] text-text-muted truncate flex items-center gap-1.5">
+                    <span className="truncate">{h.member_name}</span>
+                    {stat && (
+                        <>
+                            <span className="text-text-muted/50">·</span>
+                            <span className="text-text-main/80 font-medium tabular-nums shrink-0">{stat}</span>
+                        </>
+                    )}
                 </div>
             </button>
         </li>
@@ -1174,137 +1171,124 @@ function Inspector({ h, evidence, canReview, busy, choosingReason, fmtTime, onRe
             )}
 
             {/* Inspector Body */}
-            <div className="p-6 md:p-8 space-y-6">
-                {/* 1. KPI Strip */}
+            <div className="divide-y divide-border/60">
+                {/* 1. Key Figures */}
                 {evidence.tiles.length > 0 && (
-                    <section className="space-y-2">
-                        <h3 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Activity Summary</h3>
-                        <div className={clsx(
-                            'rounded-xl border border-border divide-y sm:divide-y-0 sm:divide-x divide-border bg-surface shadow-xs',
-                            evidence.tiles.length === 3 && 'grid grid-cols-1 sm:grid-cols-3',
-                            evidence.tiles.length === 2 && 'grid grid-cols-1 sm:grid-cols-2',
-                            evidence.tiles.length === 1 && 'grid grid-cols-1',
-                        )}>
-                            {evidence.tiles.map(t => (
-                                <div key={t.label} className="p-4 flex flex-col justify-between">
-                                    <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted">{t.label}</p>
-                                    <p className="text-2xl font-bold text-text-main tabular-nums mt-1 truncate" title={t.value}>
-                                        {t.value}
-                                    </p>
-                                    <p className="text-[11px] text-text-muted mt-1 truncate">{t.caption}</p>
-                                </div>
-                            ))}
-                        </div>
+                    <section className={clsx(
+                        'divide-y sm:divide-y-0 sm:divide-x divide-border/60',
+                        evidence.tiles.length === 3 && 'grid grid-cols-1 sm:grid-cols-3',
+                        evidence.tiles.length === 2 && 'grid grid-cols-1 sm:grid-cols-2',
+                        evidence.tiles.length === 1 && 'grid grid-cols-1',
+                    )}>
+                        {evidence.tiles.map(t => (
+                            <div key={t.label} className="px-6 py-5 flex flex-col justify-between">
+                                <p className="text-xs font-medium text-text-muted">{t.label}</p>
+                                <p className="text-2xl sm:text-[26px] font-semibold tracking-tight text-text-main tabular-nums leading-none mt-2 truncate" title={t.value}>
+                                    {t.value}
+                                </p>
+                                <p className="text-xs text-text-muted/80 mt-1.5 truncate">{t.caption}</p>
+                            </div>
+                        ))}
                     </section>
                 )}
 
                 {/* 2. Baseline Deviation */}
-                <section className="space-y-2">
-                    <h3 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Comparison With Normal</h3>
-                    {evidence.deviation ? (
-                        <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-3">
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold text-text-main">{evidence.deviation.label}</span>
-                                <span className={clsx('inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums', devBadgeStyle)}>
-                                    {evidence.deviation.varianceText}
-                                </span>
+                {evidence.deviation ? (
+                    <section className="px-6 py-5 space-y-3.5">
+                        <div className="flex items-center justify-between gap-3">
+                            <span className="text-[13px] font-semibold text-text-main">{evidence.deviation.label}</span>
+                            <span className={clsx('inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums border', devBadgeStyle)}>
+                                {evidence.deviation.varianceText}
+                            </span>
+                        </div>
+
+                        <div className="space-y-3">
+                            <div>
+                                <div className="flex justify-between text-xs mb-1.5">
+                                    <span className="text-text-muted">{evidence.deviation.baselineLabel}</span>
+                                    <span className="font-medium text-text-main tabular-nums">
+                                        {evidence.deviation.baselineValue} {evidence.deviation.unit}
+                                    </span>
+                                </div>
+                                <div className="h-1.5 w-full rounded-full bg-surface-hover overflow-hidden">
+                                    <div
+                                        className="h-full bg-border rounded-full"
+                                        style={{
+                                            width: `${Math.min(100, Math.round((evidence.deviation.baselineValue / Math.max(evidence.deviation.baselineValue, evidence.deviation.observedValue)) * 100))}%`
+                                        }}
+                                    />
+                                </div>
                             </div>
 
-                            {/* Comparison visualization */}
-                            <div className="space-y-2.5 pt-1">
-                                <div>
-                                    <div className="flex justify-between text-[11px] mb-1">
-                                        <span className="text-text-muted font-medium">{evidence.deviation.baselineLabel}</span>
-                                        <span className="font-semibold text-text-main tabular-nums">
-                                            {evidence.deviation.baselineValue} {evidence.deviation.unit}
-                                        </span>
-                                    </div>
-                                    <div className="h-2 w-full rounded-full bg-surface-hover overflow-hidden">
-                                        <div
-                                            className="h-full bg-border rounded-full"
-                                            style={{
-                                                width: `${Math.min(100, Math.round((evidence.deviation.baselineValue / Math.max(evidence.deviation.baselineValue, evidence.deviation.observedValue)) * 100))}%`
-                                            }}
-                                        />
-                                    </div>
+                            <div>
+                                <div className="flex justify-between text-xs mb-1.5">
+                                    <span className="text-text-muted">{evidence.deviation.observedLabel}</span>
+                                    <span className={clsx('tabular-nums', devTextStyle)}>
+                                        {evidence.deviation.observedValue} {evidence.deviation.unit}
+                                    </span>
                                 </div>
-
-                                <div>
-                                    <div className="flex justify-between text-[11px] mb-1">
-                                        <span className="text-text-muted font-medium">{evidence.deviation.observedLabel}</span>
-                                        <span className={clsx('tabular-nums', devTextStyle)}>
-                                            {evidence.deviation.observedValue} {evidence.deviation.unit}
-                                        </span>
-                                    </div>
-                                    <div className="h-2.5 w-full rounded-full bg-surface-hover overflow-hidden">
-                                        <div
-                                            className={clsx('h-full rounded-full transition-all duration-500', devBarStyle)}
-                                            style={{
-                                                width: `${Math.min(100, Math.round((evidence.deviation.observedValue / Math.max(evidence.deviation.baselineValue, evidence.deviation.observedValue)) * 100))}%`
-                                            }}
-                                        />
-                                    </div>
+                                <div className="h-2 w-full rounded-full bg-surface-hover overflow-hidden">
+                                    <div
+                                        className={clsx('h-full rounded-full transition-all duration-500', devBarStyle)}
+                                        style={{
+                                            width: `${Math.min(100, Math.round((evidence.deviation.observedValue / Math.max(evidence.deviation.baselineValue, evidence.deviation.observedValue)) * 100))}%`
+                                        }}
+                                    />
                                 </div>
                             </div>
                         </div>
-                    ) : (
-                        <div className="rounded-xl border border-border bg-surface/50 p-4 text-xs text-text-muted">
-                            This flag is based on a standard company rule rather than a comparison to previous days.
-                        </div>
-                    )}
-                </section>
+                    </section>
+                ) : (
+                    <section className="px-6 py-4 text-xs text-text-muted">
+                        Flagged by a standard company rule rather than a historical baseline comparison.
+                    </section>
+                )}
 
-                {/* 3. Signal Analysis */}
-                <section className="space-y-2">
-                    <h3 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">What This Means</h3>
-                    <div className="border-l-2 border-[#0B2559] dark:border-accent pl-4 py-1">
-                        <p className="text-sm text-text-main leading-relaxed">
-                            {evidence.why}
-                        </p>
-                    </div>
+                {/* 3. Plain-Text Explanation */}
+                <section className="px-6 py-5">
+                    <p className="text-[14px] text-text-main/90 leading-relaxed max-w-2xl">
+                        {evidence.why}
+                    </p>
                 </section>
 
                 {/* 4. Session Context */}
-                <section className="space-y-2">
-                    <h3 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Activity Details</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 pt-3 border-t border-border text-xs">
-                        <div>
-                            <span className="text-text-muted block text-[10px] font-bold uppercase tracking-wider">
-                                {h.kind === 'non_productive' ? 'Identified Sites / Apps' : 'Application'}
-                            </span>
-                            <span className="text-text-main font-semibold mt-0.5 block truncate" title={evidence.app || undefined}>
-                                {evidence.app || (h.kind === 'non_productive' ? 'Web Browsers' : 'System / All Applications')}
-                            </span>
-                        </div>
-                        <div>
-                            <span className="text-text-muted block text-[10px] font-bold uppercase tracking-wider">Time Window</span>
-                            <span className="text-text-main font-semibold mt-0.5 block truncate">
-                                {evidence.range || 'Full business day'}
-                            </span>
-                        </div>
-                        <div>
-                            <span className="text-text-muted block text-[10px] font-bold uppercase tracking-wider">Category</span>
-                            <span className="text-text-main font-semibold mt-0.5 block truncate">
-                                {KIND_CATEGORY[h.kind]} · {highlightTitle(h)}
-                            </span>
-                        </div>
-                        <div>
-                            <span className="text-text-muted block text-[10px] font-bold uppercase tracking-wider">Compared Against</span>
-                            <span className="text-text-main font-semibold mt-0.5 block truncate">
-                                {baselineSourceLabel(h)}
-                            </span>
-                        </div>
+                <section className="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                    <div>
+                        <span className="text-xs font-medium text-text-muted block">
+                            {h.kind === 'non_productive' ? 'Identified sites / apps' : 'Application'}
+                        </span>
+                        <span className="text-[13px] text-text-main font-medium mt-1 block truncate" title={evidence.app || undefined}>
+                            {evidence.app || (h.kind === 'non_productive' ? 'Web Browsers' : 'System / All Applications')}
+                        </span>
+                    </div>
+                    <div>
+                        <span className="text-xs font-medium text-text-muted block">Time window</span>
+                        <span className="text-[13px] text-text-main font-medium mt-1 block truncate tabular-nums">
+                            {evidence.range || 'Full business day'}
+                        </span>
+                    </div>
+                    <div>
+                        <span className="text-xs font-medium text-text-muted block">Category</span>
+                        <span className="text-[13px] text-text-main font-medium mt-1 block truncate">
+                            {KIND_CATEGORY[h.kind]} · {highlightTitle(h)}
+                        </span>
+                    </div>
+                    <div>
+                        <span className="text-xs font-medium text-text-muted block">Compared against</span>
+                        <span className="text-[13px] text-text-main font-medium mt-1 block truncate">
+                            {baselineSourceLabel(h)}
+                        </span>
                     </div>
                 </section>
 
                 {/* Status info if reviewed */}
                 {h.status !== 'active' && (
-                    <div className="p-3 rounded-lg bg-surface-hover border border-border text-xs text-text-muted">
+                    <section className="px-6 py-4 text-xs text-text-muted bg-surface-hover/40">
                         <span className="font-semibold text-text-main">{STATUS_LABEL[h.status]}</span>
                         {h.status === 'expected' && h.status_reason ? ` (${h.status_reason})` : ''}
                         {h.status_by_name ? ` by ${h.status_by_name}` : ''}
                         {h.status_at ? ` at ${fmtTime(h.status_at)}` : ''}.
-                    </div>
+                    </section>
                 )}
             </div>
         </div>
