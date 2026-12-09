@@ -112,9 +112,15 @@
           },
           {
             "type": "figure",
-            "src": "/support/desktop-app-offline.png",
-            "alt": "TrackOwl desktop tracker continuing to log time safely during an offline network interruption",
-            "caption": "Offline resilience in practice: active work sessions continue uninterrupted when Wi-Fi drops and sync automatically upon reconnect."
+            "src": "/blog/timesheets-weekly.png",
+            "alt": "TrackOwl weekly timesheets rollup showing daily team totals and average activity scores across the workweek",
+            "caption": "Tracked desktop sessions roll up automatically into clean weekly views—eliminating Friday spreadsheet reconstructions."
+          },
+          {
+            "type": "figure",
+            "src": "/blog/desktop-app-tracker.png",
+            "alt": "TrackOwl Desktop App v2.0.75 showing live Company Time, daily 8-hour goal, weekly 40-hour progress, project selector, and personal notification settings",
+            "caption": "Inside the TrackOwl desktop app: team members see Company Time, daily and weekly progress bars, active project totals, and sync status at a glance."
           }
         ]
       },
@@ -205,9 +211,9 @@
       }
     ],
     "relatedSlugs": [
+      "trackowl-desktop-app-offline-time-tracking-and-hour-limits",
       "automated-timesheets-and-approvals-for-distributed-teams",
-      "activity-tracking-and-idle-detection-explained",
-      "workforce-management-project-budgets-and-billable-hours"
+      "activity-tracking-and-idle-detection-explained"
     ],
     "cta": {
       "eyebrow": "Accurate Hours, Zero Spyware",
@@ -217,9 +223,184 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/support/desktop-app-window.png",
-      "alt": "TrackOwl desktop time tracker window with project selector and live session controls",
-      "caption": "The TrackOwl desktop app runs natively on Windows, macOS, and Linux—logging hours by project only while the user explicitly runs their timer."
+      "src": "/blog/dashboard-overview.png",
+      "alt": "TrackOwl Team Overview dashboard displaying daily tracked hours, active projects, live presence, and project time distribution",
+      "caption": "TrackOwl centralizes live team presence, daily tracked hours, and project-level time distribution in one operational dashboard."
+    },
+    "coverGallery": [
+      {
+        "label": "Team Overview",
+        "src": "/blog/dashboard-overview.png",
+        "alt": "TrackOwl Team Overview dashboard displaying daily tracked hours, active projects, live presence, and project time distribution",
+        "caption": "Top of the Dashboard: live team focus, total tracked hours, active project count, hourly Time Tracked curve, and project Time Distribution."
+      },
+      {
+        "label": "Visual Stream & Live Directory",
+        "src": "/blog/dashboard-lower.png",
+        "alt": "Lower fold of TrackOwl Dashboard showing Visual Activity Stream with focus levels and the Live Directory of currently working team members",
+        "caption": "Below the fold: Visual Activity Stream previews recent work intervals alongside the Live Directory showing who is currently working and on which project."
+      }
+    ]
+  },
+  {
+    "slug": "trackowl-desktop-app-offline-time-tracking-and-hour-limits",
+    "title": "The TrackOwl Desktop App: Lightweight Time Tracking, Offline Sync, and Hour Limits Across Windows, macOS & Linux",
+    "shortTitle": "Desktop App & Offline Sync",
+    "metaTitle": "TrackOwl Desktop App: Offline Time Tracking Guide | TrackOwl",
+    "metaDescription": "Explore the TrackOwl desktop app for Windows, macOS, and Linux—built with offline SQLite sync, company timezone clocks, hour limits, and transparent alerts.",
+    "excerpt": "Browser stopwatches freeze, drop sessions on flaky Wi-Fi, and vanish behind fifty open tabs. Here is how TrackOwl’s native desktop app delivers reliable project time tracking across every workstation.",
+    "category": "Time Tracking",
+    "keywords": [
+      "desktop time tracker app",
+      "offline time tracking software",
+      "cross-platform employee time tracker",
+      "Windows macOS Linux time tracker",
+      "daily and weekly hour limits",
+      "TrackOwl desktop app"
+    ],
+    "publishedAt": "2026-12-09",
+    "updatedAt": "2026-12-09",
+    "readingTimeMinutes": 7,
+    "author": {
+      "name": "TrackOwl Editorial Team",
+      "role": "Workforce Operations & Product"
+    },
+    "featured": false,
+    "coverImage": {
+      "src": "/blog/desktop-app-overview.png",
+      "alt": "TrackOwl Desktop App v2.0.75 showing Sign In, main project time tracker with Company Time and sync indicator, and Settings view",
+      "caption": "The TrackOwl desktop app (v2.0.75) pairs a compact, low-footprint native window with live Company Time, project goals, sync status, and personal notification preferences."
+    },
+    "keyTakeaways": [
+      "Built as a lightweight native desktop application for Windows 10/11 (64-bit), macOS (Apple Silicon & Intel), and Linux—never dependent on fragile browser tabs.",
+      "Displays authoritative Company Time directly in the header and caches active sessions locally in SQLite during network drops, syncing automatically when connectivity returns.",
+      "Surfaces daily and weekly hour goals right inside the tracker and enforces administrator-configured daily or weekly hour limits before unapproved overtime occurs.",
+      "Keeps employees in full control with explicit timer start/stop, transparent screenshot alert preferences, and signed automatic updates."
+    ],
+    "sections": [
+      {
+        "id": "why-native-desktop-tracking-beats-browser-tabs",
+        "heading": "Why Native Desktop Time Tracking Outperforms Browser Stopwatches",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Web-based timers look convenient during a five-minute trial, but they fail quickly in day-to-day remote operations. Modern browsers aggressively throttle or suspend background tabs to save memory, accidental tab closes interrupt running sessions, and browser stopwatches cannot reliably detect system-level inactivity or foreground desktop applications like IDEs, CAD suites, or native email clients."
+          },
+          {
+            "type": "paragraph",
+            "text": "The [TrackOwl desktop app](/#download) solves those limitations with a compact native client engineered for minimal CPU and memory overhead across **Windows 10 and 11 (64-bit)**, **macOS 12+ (dedicated Apple Silicon and Intel builds)**, and **Linux (.deb and .AppImage)**. It stays neatly tucked out of the way while giving contributors one-click access to their assigned projects and live totals."
+          },
+          {
+            "type": "quote",
+            "text": "A time tracker should feel like a precision instrument on your desktop—never a sluggish browser tab you have to hunt for every time you switch tasks."
+          }
+        ]
+      },
+      {
+        "id": "company-time-and-offline-sqlite-sync",
+        "heading": "Company Time Alignment & Offline SQLite Sync",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Distributed teams regularly work across three or more time zones—and on home Wi-Fi or mobile hotspots that occasionally cut out mid-shift. The TrackOwl desktop header displays **Company Time** alongside a clear timezone indicator (`TZ`) whenever a contributor’s local laptop clock differs from the organization’s business timezone, keeping daily cutoffs unmistakable before hours ever reach [automated timesheets](/blog/automated-timesheets-and-approvals-for-distributed-teams)."
+          },
+          {
+            "type": "paragraph",
+            "text": "When internet connectivity drops, tracking does not halt or discard work. TrackOwl writes active time segments and [10-minute activity blocks](/blog/activity-tracking-and-idle-detection-explained) to a local SQLite buffer on the device, updates the footer sync badge clearly, and flushes queued records over HTTPS/TLS automatically as soon as the connection recovers."
+          },
+          {
+            "type": "diagram",
+            "id": "offline-sync",
+            "title": "Desktop Offline Buffer & Server UTC Sync",
+            "caption": "Local SQLite caching protects active sessions through Wi-Fi dropouts and reconciles cleanly against server-verified UTC timestamps on reconnect."
+          }
+        ]
+      },
+      {
+        "id": "daily-goals-hour-limits-and-idle-rules",
+        "heading": "Daily Goals, Weekly Hour Limits, and Block-Aligned Idle Handling",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Contributors shouldn’t have to open a web portal just to check how many hours they have logged today or whether they are approaching a weekly contractor cap. Right inside the desktop window, TrackOwl shows **Today’s total**, **This Week’s breakdown**, project-level progress, and clear goal bars (such as `8h` daily and `40h` weekly targets)."
+          },
+          {
+            "type": "list",
+            "style": "numbered",
+            "items": [
+              {
+                "title": "Enforced daily and weekly hour limits",
+                "text": "When an administrator configures an authorized daily or weekly cap for a member or contractor, the desktop app tracks progress in real time and stops the session cleanly when the limit is reached—preventing surprise overtime invoices."
+              },
+              {
+                "title": "Block-aligned idle handling",
+                "text": "If keyboard and pointer input pause past the workspace’s configured threshold, the desktop app applies the team’s [idle detection policy](/blog/activity-tracking-and-idle-detection-explained) (`Prompt`, `Always discard`, or `Always keep`) so forgotten timers never distort payroll."
+              },
+              {
+                "title": "Instant project switching",
+                "text": "Assigned client projects appear directly in the desktop list so team members can switch accounts in seconds, feeding accurate hours straight into [project budgets and billing reports](/blog/workforce-management-project-budgets-and-billable-hours)."
+              }
+            ]
+          },
+          {
+            "type": "figure",
+            "src": "/blog/desktop-app-tracker.png",
+            "alt": "TrackOwl Desktop App main tracker showing Company Time, daily 8-hour goal, weekly 40-hour breakdown, and Settings panel",
+            "caption": "Contributors see daily and weekly progress, project hours, live sync timestamps, and personal account settings directly inside the desktop app."
+          }
+        ]
+      },
+      {
+        "id": "transparent-alerts-and-signed-updates",
+        "heading": "Transparent Screenshot Alerts & Signed Automatic Updates",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Trust depends on visibility. Every user can open **Settings** inside the TrackOwl desktop app to review their verified account details and manage **Notification Preferences**—including transparent alerts when periodic [consent-based screenshots](/blog/transparent-screenshot-monitoring-and-activity-proof) are captured during an active session."
+          },
+          {
+            "type": "paragraph",
+            "text": "Maintaining a distributed fleet of laptops shouldn’t create IT overhead either. TrackOwl ships cryptographically signed desktop updates directly to installed clients, notifying users cleanly when a new release is ready so every Windows, macOS, and Linux workstation stays secure and synchronized without manual re-installations."
+          },
+          {
+            "type": "callout",
+            "tone": "navy",
+            "label": "IT & Onboarding Advantage",
+            "title": "Roll Out to 50 Remote Laptops in One Afternoon",
+            "text": "Invite team members from the TrackOwl Admin Portal, point them to the OS-matched installer on the [Download page](/#download), and they can sign in and start tracking assigned projects in under two minutes."
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Which operating systems does the TrackOwl desktop app support?",
+        "answer": "TrackOwl offers native desktop installers for Windows 10 and 11 (64-bit), macOS 12 or later (with dedicated builds for Apple Silicon and Intel Macs), and Linux (.deb and .AppImage)."
+      },
+      {
+        "question": "Does the desktop app keep tracking if my Wi-Fi disconnects?",
+        "answer": "Yes. Active sessions and 10-minute activity blocks are stored locally in SQLite while offline and automatically synchronize to your TrackOwl workspace as soon as internet connectivity returns."
+      },
+      {
+        "question": "What happens when an employee reaches their daily or weekly hour limit?",
+        "answer": "If an administrator has configured a daily or weekly hour cap for a member, the desktop app notifies the user and stops the timer cleanly once the authorized limit is reached."
+      },
+      {
+        "question": "How does the TrackOwl desktop app stay up to date?",
+        "answer": "TrackOwl includes a built-in, cryptographically signed updater that checks for new releases and installs updates smoothly without requiring IT to manually redeploy installers."
+      }
+    ],
+    "relatedSlugs": [
+      "employee-time-tracking-for-remote-and-hybrid-teams",
+      "activity-tracking-and-idle-detection-explained",
+      "transparent-screenshot-monitoring-and-activity-proof"
+    ],
+    "cta": {
+      "eyebrow": "Built for Every Workstation",
+      "heading": "Deploy the lightweight TrackOwl desktop app across your team",
+      "description": "Download native installers for Windows, macOS, and Linux with offline SQLite sync, hour limits, and transparent activity tracking.",
+      "primaryLabel": "Start free trial",
+      "secondaryLabel": "Request a demo"
     }
   },
   {
@@ -346,9 +527,9 @@
           },
           {
             "type": "figure",
-            "src": "/support/captures-open-a-capture.png",
-            "alt": "Expanded screenshot detail view in TrackOwl with timestamp and project attribution",
-            "caption": "Inspecting an individual capture provides immediate context for client audits or flagged low-input stretches without interrupting the team."
+            "src": "/blog/owl-lens-overview.png",
+            "alt": "TrackOwl Owl Lens detail pane showing inline screenshot thumbnails from a flagged activity window alongside timer proof",
+            "caption": "When an activity exception is flagged, Owl Lens surfaces inline screenshot thumbnails from that exact window so managers verify context in seconds."
           }
         ]
       },
@@ -412,10 +593,24 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/support/captures-grid.png",
-      "alt": "TrackOwl transparent screenshot captures grid paired with 10-minute activity blocks",
-      "caption": "TrackOwl presents periodic screen samples alongside project context and activity percentages—visible to authorized managers and the employee who recorded them."
-    }
+      "src": "/blog/activity-screenshots.png",
+      "alt": "TrackOwl Screenshots and visual audit timeline showing 10-minute activity heatmap, clicks, keystrokes, and app usage",
+      "caption": "TrackOwl pairs periodic screen captures with 10-minute activity heatmaps and foreground app breakdowns for transparent, consent-based proof of work."
+    },
+    "coverGallery": [
+      {
+        "label": "Activity Heatmap",
+        "src": "/blog/activity-screenshots.png",
+        "alt": "TrackOwl Screenshots top view showing mouse clicks, keyboard events, total duration, 10-minute activity heatmap, and top software usage",
+        "caption": "Top of Screenshots: 10-minute resolution activity heatmap paired with daily clicks, keystrokes, total duration, and top utilized applications."
+      },
+      {
+        "label": "Captures Grid",
+        "src": "/blog/activity-captures.png",
+        "alt": "TrackOwl Captures grid displaying timestamped periodic work screenshots stored securely",
+        "caption": "Below the heatmap: periodic, consent-based work captures organized chronologically with timestamps and encrypted storage indicators."
+      }
+    ]
   },
   {
     "slug": "exception-based-workforce-productivity-analytics-owl-lens",
@@ -544,6 +739,12 @@
                 "text": "Workforce analytics shouldn't only surface problems. Owl Lens also highlights sustained deep-work blocks so leads can recognize high-focus execution and protect what's working."
               }
             ]
+          },
+          {
+            "type": "figure",
+            "src": "/blog/owl-lens-detail.png",
+            "alt": "TrackOwl Owl Lens Workday not started view showing consecutive untracked working days and usual start-time baseline",
+            "caption": "Attendance exceptions receive their own tailored evidence view—displaying consecutive untracked workdays against each person’s usual start-time pattern."
           }
         ]
       },
@@ -607,9 +808,9 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/support/dashboard-team-overview.png",
-      "alt": "TrackOwl team overview dashboard showing live workforce activity and operational metrics",
-      "caption": "Operational visibility starts with a clean live overview, paired with Owl Lens so managers only spend time on genuine exceptions."
+      "src": "/blog/owl-lens-overview.png",
+      "alt": "TrackOwl Owl Lens exception queue highlighting a critical typing-rate alert with timer window proof and inline screenshot previews",
+      "caption": "Owl Lens replaces hours of manual timeline checks with a prioritized Needs Attention queue backed by exact metrics, timer ranges, and inline screenshot previews."
     }
   },
   {
@@ -677,9 +878,9 @@
           },
           {
             "type": "figure",
-            "src": "/support/org-settings-timezone.png",
-            "alt": "TrackOwl organization settings panel configuring the authoritative workspace timezone",
-            "caption": "Setting an authoritative organization timezone prevents overnight shifts from splitting inconsistently across payroll cutoffs."
+            "src": "/blog/timesheets-approvals.png",
+            "alt": "TrackOwl Timesheet Approvals queue listing pending member hours with one-click Approve and Reject controls",
+            "caption": "Before payroll closes, managers review pending hours in the Timesheet Approvals queue with one-click Approve and Reject controls."
           }
         ]
       },
@@ -723,6 +924,12 @@
           {
             "type": "quote",
             "text": "Blocking manual time entirely forces people into workarounds—but allowing unrestricted self-edits destroys auditability. Structured approvals solve both."
+          },
+          {
+            "type": "figure",
+            "src": "/blog/settings-timezone.png",
+            "alt": "TrackOwl Settings Work Governance panel configuring the default Organization Timezone for reports and timesheets",
+            "caption": "Setting an authoritative Organization Timezone under Work Governance ensures overnight remote shifts never split inconsistently across pay periods."
           }
         ]
       },
@@ -768,9 +975,9 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/support/timesheets-add-time.png",
-      "alt": "TrackOwl automated daily and weekly timesheets view with manual time entry support",
-      "caption": "Automated daily and weekly timesheets populate directly from verified desktop sessions, keeping tracked time distinct from manual adjustments."
+      "src": "/blog/timesheets-view.png",
+      "alt": "TrackOwl automated daily timesheets table showing tracked project durations, active and idle percentages, timezone, and time windows",
+      "caption": "Automated daily timesheets capture project scope, active versus idle ratios, and exact start-to-end windows anchored to your workspace timezone."
     }
   },
   {
@@ -890,10 +1097,27 @@
             ]
           },
           {
-            "type": "figure",
-            "src": "/support/org-settings-idle-detection.png",
-            "alt": "TrackOwl idle detection policy configuration showing threshold minutes and keep/discard options",
-            "caption": "Administrators configure both the inactivity timeout in minutes and whether idle time prompts the user, auto-discards, or stays."
+            "type": "gallery",
+            "frames": [
+              {
+                "label": "Telemetry & Idle",
+                "src": "/blog/settings-telemetry-idle.png",
+                "alt": "TrackOwl Settings Data Telemetry panel configuring App Usage, URL Tracking, Idle Detection seconds, Auto-Terminate Session, and non-productive sites",
+                "caption": "Settings → Telemetry: configure Idle Detection timeouts, Auto-Terminate grace periods, App/URL tracking toggles, and non-productive site rules."
+              },
+              {
+                "label": "Work Governance",
+                "src": "/blog/settings-timezone.png",
+                "alt": "TrackOwl Settings Work Governance panel configuring default Organization Timezone for reports and timesheets",
+                "caption": "Settings → Governance: set your organization’s authoritative timezone so daily cutoffs, activity blocks, and timesheets stay aligned."
+              },
+              {
+                "label": "Notifications",
+                "src": "/blog/settings-notifications.png",
+                "alt": "TrackOwl Settings Notifications panel with toggles for Inactivity Alerts and Cap Threshold Alerts",
+                "caption": "Settings → Notifications: enable automatic Inactivity Alerts for members and Cap Threshold Alerts when daily or weekly hour limits are reached."
+              }
+            ]
           }
         ]
       },
@@ -968,9 +1192,9 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/support/activity-blocks-scores.png",
-      "alt": "TrackOwl 10-minute activity blocks timeline displaying active intervals and percentages",
-      "caption": "Ten-minute Activity Blocks reveal how work flowed across the day using input presence alone—never recording keystroke text or passwords."
+      "src": "/blog/activity-blocks.png",
+      "alt": "TrackOwl 10-minute Activity Blocks table showing active percentages, mouse clicks, keystroke counts, and primary apps",
+      "caption": "Ten-minute Activity Blocks display active engagement scores, click and key counts (without logging typed text), and primary app or domain context."
     }
   },
   {
@@ -1050,9 +1274,9 @@
           },
           {
             "type": "figure",
-            "src": "/support/dashboard-team-overview.png",
-            "alt": "TrackOwl live team overview showing who is currently on shift and which project they are working on",
-            "caption": "Live workspace presence lets shift leads verify coverage in seconds without noisy morning roll-call threads."
+            "src": "/blog/calendar-attendance.png",
+            "alt": "TrackOwl Team Calendar showing corporate holidays, approved leave legend, and organization timezone alignment",
+            "caption": "The Team Calendar aligns approved leave, company holidays, and operational notes to your organization’s timezone."
           }
         ]
       },
@@ -1119,9 +1343,9 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/support/reports-time-and-activity.png",
-      "alt": "TrackOwl time and activity attendance report showing daily durations and team coverage",
-      "caption": "Attendance, shift start times, and daily totals flow directly from active project tracking—eliminating duplicate punch-clock portals."
+      "src": "/blog/schedules-attendance.png",
+      "alt": "TrackOwl Personnel Schedules view displaying total activity, peak day, active coverage span, and operational efficiency heatmap",
+      "caption": "Personnel Schedules visualize team coverage across the week—highlighting peak operational days and daily active spans."
     }
   },
   {
@@ -1200,10 +1424,21 @@
             ]
           },
           {
-            "type": "figure",
-            "src": "/support/screenshots-app-usage-panel.png",
-            "alt": "TrackOwl app usage breakdown panel showing foreground software time during tracked sessions",
-            "caption": "Granular app distribution helps operations leads identify tool friction, unused SaaS seats, and chat-driven context switching."
+            "type": "gallery",
+            "frames": [
+              {
+                "label": "Activity & Top Apps",
+                "src": "/blog/reports-overview.png",
+                "alt": "TrackOwl Reports top fold displaying hours worked, activity score, sessions, captures, Activity Trend chart, and Top Apps donut",
+                "caption": "Top of Reports: weekly KPI summary, multi-day Activity Trend curve, and Top Apps breakdown across all teams or individual members."
+              },
+              {
+                "label": "Time Allocation & Matrix",
+                "src": "/blog/reports-lower.png",
+                "alt": "Lower fold of TrackOwl Reports displaying daily Time Allocation bar chart and exportable Timesheet Matrix by team member",
+                "caption": "Below the charts: daily Time Allocation bars and the exportable Timesheet Matrix comparing hours per member across every day of the week."
+              }
+            ]
           }
         ]
       },
@@ -1276,10 +1511,24 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/support/apps-and-urls-distribution.png",
-      "alt": "TrackOwl app and website usage distribution analytics chart",
-      "caption": "Foreground application and browser domain breakdowns reveal where active work actually happens—stopping the moment the timer stops."
-    }
+      "src": "/blog/app-usage.png",
+      "alt": "TrackOwl App Usage analytics showing total software time, App Distribution donut chart, and foreground application and domain list",
+      "caption": "App Usage & Distribution breaks down foreground desktop applications and browser domains—such as Zoom Meetings and Google Docs—strictly while the timer is active."
+    },
+    "coverGallery": [
+      {
+        "label": "App Distribution",
+        "src": "/blog/app-usage.png",
+        "alt": "TrackOwl App Usage analytics showing total tools used, total tracked software time, and App Distribution donut chart",
+        "caption": "Top of App Usage: total tracked software time and time-weighted App Distribution across your team’s primary desktop and web tools."
+      },
+      {
+        "label": "Detailed App List",
+        "src": "/blog/app-usage-list.png",
+        "alt": "Searchable App List table in TrackOwl showing App Name, browser Domain, Window Title, Category, and Time Used",
+        "caption": "Below the chart: searchable App List detailing foreground applications, browser domains, window titles, categories, and exact time spent."
+      }
+    ]
   },
   {
     "slug": "workforce-management-project-budgets-and-billable-hours",
@@ -1358,9 +1607,9 @@
           },
           {
             "type": "figure",
-            "src": "/support/project-budget-type.png",
-            "alt": "TrackOwl project budget configuration panel supporting hour and cost limits",
-            "caption": "Setting hour or cost budgets directly on each client project alerts delivery leads before retainer overruns erode margin."
+            "src": "/blog/amounts-owed.png",
+            "alt": "TrackOwl Payments Due report calculating accrued member compensation from hourly pay rates and verified tracked hours",
+            "caption": "The Payments Due report automatically multiplies verified tracked hours by each member’s configured hourly rate for accurate, audit-ready payouts."
           }
         ]
       },
@@ -1447,9 +1696,9 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/support/projects-active-archived.png",
-      "alt": "TrackOwl projects directory showing active client projects, teams, and budget status",
-      "caption": "Organize distributed work across Clients, Projects, and Todos so tracked hours connect straight to budget burn and client billing."
+      "src": "/blog/projects-overview.png",
+      "alt": "TrackOwl Projects management directory listing active projects, tracking status, assigned teams, and budget configurations",
+      "caption": "TrackOwl organizes distributed operations across active client projects with per-project tracking controls, assigned teams, and budget alerts."
     }
   }
 ]

@@ -14,7 +14,7 @@ import { BlogHeader, EditorialThumbnail } from '../components/blog/BlogChrome';
 import { Footer } from '../components/Footer';
 import { ContactModal } from './Landing';
 
-const SERIF = "font-['Newsreader',Georgia,serif]";
+const SERIF = 'font-editorial-serif';
 
 function EditorialIndexRow({ post }: { post: BlogPost }) {
     return (
@@ -191,10 +191,10 @@ export function Blog() {
     };
 
     return (
-        <div className="light min-h-screen bg-white font-sans text-slate-900 flex flex-col justify-between">
+        <div className="light blog-editorial min-h-screen bg-white font-sans text-slate-900 flex flex-col justify-between">
             <BlogHeader />
 
-            <main className="flex-1 pt-28 sm:pt-32 lg:pt-36">
+            <main className="flex-1 pt-24 sm:pt-28">
                 {/* EDITORIAL MASTHEAD */}
                 <section className="mx-auto max-w-[1240px] px-6 lg:px-10 pt-8 sm:pt-12 pb-10 border-b border-slate-200">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end">
@@ -221,16 +221,16 @@ export function Blog() {
 
                 {/* TOPIC NAVIGATION & INLINE SEARCH */}
                 <section className="mx-auto max-w-[1240px] px-6 lg:px-10 border-b border-slate-200">
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 py-1">
+                    <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 xl:gap-6 py-1">
                         <nav
                             aria-label="Article topics"
-                            className="flex items-center gap-6 overflow-x-auto no-scrollbar -mb-px"
+                            className="flex flex-wrap items-center gap-x-4 xl:gap-x-5 gap-y-1 -mb-px"
                         >
                             <button
                                 type="button"
                                 onClick={() => setSelectedCategory('All')}
                                 className={twMerge(
-                                    'shrink-0 py-4 text-sm font-medium border-b-2 transition-colors cursor-pointer',
+                                    'shrink-0 py-3.5 text-[13px] xl:text-[13.5px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
                                     selectedCategory === 'All'
                                         ? 'border-[#001338] text-[#001338] font-semibold'
                                         : 'border-transparent text-slate-500 hover:text-[#001338]'
@@ -246,7 +246,7 @@ export function Blog() {
                                         type="button"
                                         onClick={() => setSelectedCategory(category)}
                                         className={twMerge(
-                                            'shrink-0 py-4 text-sm font-medium border-b-2 transition-colors cursor-pointer',
+                                            'shrink-0 py-3.5 text-[13px] xl:text-[13.5px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
                                             isActive
                                                 ? 'border-[#001338] text-[#001338] font-semibold'
                                                 : 'border-transparent text-slate-500 hover:text-[#001338]'
@@ -258,7 +258,7 @@ export function Blog() {
                             })}
                         </nav>
 
-                        <div className="relative w-full lg:w-64 pb-3 lg:pb-0">
+                        <div className="relative w-full sm:w-64 xl:w-52 shrink-0 pb-3 xl:pb-0">
                             <Search className="w-4 h-4 text-slate-400 absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                                 type="search"

@@ -115,7 +115,7 @@ export function BlogHeader() {
 }
 
 /**
- * Editorial gallery mat framing real TrackOwl product screenshots cleanly.
+ * Editorial frame rendering TrackOwl product screenshots at crisp native aspect ratio.
  */
 export function EditorialThumbnail({
     src,
@@ -131,7 +131,7 @@ export function EditorialThumbnail({
     return (
         <div
             className={twMerge(
-                'overflow-hidden rounded-lg border border-slate-200/90 bg-[#F8FAFC] p-2 sm:p-2.5 transition-colors duration-200 group-hover:border-slate-300',
+                'overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_1px_3px_rgba(0,19,56,0.06)] transition-all duration-200 group-hover:border-slate-300 group-hover:shadow-[0_10px_24px_-16px_rgba(0,19,56,0.22)]',
                 aspect === '16/10' ? 'aspect-[16/10]' : 'aspect-video'
             )}
         >
@@ -140,7 +140,7 @@ export function EditorialThumbnail({
                 alt={alt}
                 loading={priority ? 'eager' : 'lazy'}
                 decoding="async"
-                className="h-full w-full rounded-[4px] border border-slate-200/70 bg-white object-cover object-top"
+                className="h-full w-full object-cover object-top [image-rendering:-webkit-optimize-contrast]"
             />
         </div>
     );

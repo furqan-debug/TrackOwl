@@ -910,3 +910,15 @@
     animation: none;
   }
 }
+
+/* Scoped editorial serif typography for TrackOwl Journal (/blog & /blog/:slug) */
+.blog-editorial .font-editorial-serif {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+}
+
+.blog-editorial h3,
+.blog-editorial h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}

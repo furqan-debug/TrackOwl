@@ -154,6 +154,14 @@ function buildPostNoscriptHtml(post, allPosts) {
           if (block.type === 'figure') {
             return `<figure><img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt)}" /><figcaption>${escapeHtml(block.caption)}</figcaption></figure>`;
           }
+          if (block.type === 'gallery' && Array.isArray(block.frames)) {
+            return block.frames
+              .map(
+                (f) =>
+                  `<figure><img src="${escapeHtml(f.src)}" alt="${escapeHtml(f.alt)}" /><figcaption>${escapeHtml(f.label)}: ${escapeHtml(f.caption)}</figcaption></figure>`
+              )
+              .join('');
+          }
           return '';
         })
         .join('');

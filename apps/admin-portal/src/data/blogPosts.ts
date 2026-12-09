@@ -20,6 +20,13 @@ export interface BlogCoverImage {
     caption: string;
 }
 
+export interface BlogScreenshotFrame {
+    label: string;
+    src: string;
+    alt: string;
+    caption: string;
+}
+
 export type BlogBlock =
     | {
           type: 'paragraph';
@@ -51,6 +58,10 @@ export type BlogBlock =
           src: string;
           alt: string;
           caption: string;
+      }
+    | {
+          type: 'gallery';
+          frames: BlogScreenshotFrame[];
       }
     | {
           type: 'diagram';
@@ -101,6 +112,7 @@ export interface BlogPost {
     };
     featured: boolean;
     coverImage: BlogCoverImage;
+    coverGallery?: BlogScreenshotFrame[];
     keyTakeaways: string[];
     sections: BlogSection[];
     faqs: BlogFaq[];
