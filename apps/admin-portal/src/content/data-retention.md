@@ -29,7 +29,7 @@ Follow these steps to configure your settings properly:
 2. Send the request from the email address on your TrackOwl account.
 3. State what you need: access to the data held, an export of it, or deletion.
 4. Send it from the email address on your TrackOwl account so the request can be matched to it.
-There is no setting to change — retention is handled by request.
+There is no setting to change; retention is handled by request.
 
 ---
 
@@ -42,7 +42,7 @@ There is no setting to change — retention is handled by request.
 ## Frequently Asked Questions
 
 **Q: Can I undo this action once it is saved?**  
-A: Most things can be changed back. Archiving a project is reversible. Deleting is not — a deleted project, team or to-do is gone. Screenshots cannot be deleted at all.
+A: Most things can be changed back. Archiving a project is reversible. Deleting is not; a deleted project, team or to-do is gone. Screenshots cannot be deleted at all.
 
 **Q: Can I do this from the desktop app?**  
-A: The desktop app tracks time, activity and screenshots. Everything else — settings, people, projects, reports and billing — is done in the dashboard in your browser. TrackOwl does not have a mobile app.
+A: The desktop app tracks time, activity and screenshots. Everything else (settings, people, projects, reports and billing) is done in the dashboard in your browser. TrackOwl does not have a mobile app.

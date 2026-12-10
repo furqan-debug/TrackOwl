@@ -41,14 +41,38 @@ function renderInlineToStaticHtml(text) {
     .join('');
 }
 
+function computePostWordCount(post) {
+  const parts = [post.title, post.excerpt, ...(post.keyTakeaways || [])];
+  for (const sec of post.sections || []) {
+    parts.push(sec.heading);
+    for (const block of sec.blocks || []) {
+      if (block.type === 'paragraph' || block.type === 'subheading' || block.type === 'quote') {
+        parts.push(block.text);
+      } else if (block.type === 'callout') {
+        parts.push(block.title, block.text);
+      } else if (block.type === 'list') {
+        for (const item of block.items || []) {
+          if (item.title) parts.push(item.title);
+          parts.push(item.text);
+        }
+      } else if (block.type === 'comparison') {
+        parts.push(...(block.headers || []), ...((block.rows || []).flat()));
+      }
+    }
+  }
+  return parts.join(' ').trim().split(/\s+/).filter(Boolean).length;
+}
+
 function injectSeoIntoTemplate(templateHtml, options) {
   const {
     title,
     description,
     keywords,
+    author = 'TrackOwl',
     canonicalUrl,
     ogType = 'website',
     ogImage = `${SITE_ORIGIN}/logo.png`,
+    ogImageAlt,
     extraHeadMeta = '',
     jsonLd,
     noscriptHtml = '',
@@ -64,6 +88,10 @@ function injectSeoIntoTemplate(templateHtml, options) {
   html = html.replace(
     /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/,
     `<meta name="keywords" content="${escapeHtml(keywords)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="author"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="author" content="${escapeHtml(author)}" />`
   );
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/,
@@ -106,6 +134,9 @@ function injectSeoIntoTemplate(templateHtml, options) {
 
   const safeJsonLd = JSON.stringify(jsonLd).replace(/<\//g, '<\\/');
   const headAdditions = [
+    `    <meta name="robots" content="index, follow" />`,
+    ogImageAlt ? `    <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />` : '',
+    ogImageAlt ? `    <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}" />` : '',
     extraHeadMeta,
     `    <script id="trackowl-blog-jsonld" type="application/ld+json">${safeJsonLd}</script>`,
   ]
@@ -162,6 +193,16 @@ function buildPostNoscriptHtml(post, allPosts) {
               )
               .join('');
           }
+          if (block.type === 'diagram') {
+            return `<figure><figcaption><strong>${escapeHtml(block.title)}</strong>: ${escapeHtml(block.caption)}</figcaption></figure>`;
+          }
+          if (block.type === 'comparison' && Array.isArray(block.headers) && Array.isArray(block.rows)) {
+            const thead = `<thead><tr>${block.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead>`;
+            const tbody = `<tbody>${block.rows
+              .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`)
+              .join('')}</tbody>`;
+            return `<table>${thead}${tbody}</table>`;
+          }
           return '';
         })
         .join('');
@@ -199,6 +240,7 @@ function generateBlogSeoArtifacts() {
   const posts = JSON.parse(fs.readFileSync(postsPath, 'utf-8'));
 
   // 1. Pre-render /blog/index.html
+  const featuredPost = posts.find((p) => p.featured) || posts[0];
   const blogIndexUrl = `${SITE_ORIGIN}/blog`;
   const blogIndexJsonLd = {
     '@context': 'https://schema.org',
@@ -207,9 +249,10 @@ function generateBlogSeoArtifacts() {
         '@type': 'Blog',
         '@id': `${blogIndexUrl}#blog`,
         url: blogIndexUrl,
-        name: 'TrackOwl Blog',
+        name: 'TrackOwl Journal',
+        inLanguage: 'en-US',
         description:
-          'In-depth guides on employee time tracking, ethical screenshot monitoring, automated timesheets, attendance tracking, and workforce productivity analytics.',
+          'In-depth guides on employee time tracking, ethical screenshot monitoring, automated timesheets, attendance tracking, workforce software comparisons, and productivity analytics.',
         publisher: {
           '@type': 'Organization',
           name: 'TrackOwl',
@@ -224,9 +267,14 @@ function generateBlogSeoArtifacts() {
           headline: post.title,
           description: post.metaDescription,
           url: `${SITE_ORIGIN}/blog/${post.slug}`,
+          image: post.coverImage?.src ? `${SITE_ORIGIN}${post.coverImage.src}` : `${SITE_ORIGIN}/logo.png`,
           datePublished: post.publishedAt,
           dateModified: post.updatedAt,
           articleSection: post.category,
+          author: {
+            '@type': 'Organization',
+            name: post.author.name,
+          },
         })),
       },
       {
@@ -239,21 +287,23 @@ function generateBlogSeoArtifacts() {
     ],
   };
 
-  const blogIndexNoscript = `<main><h1>TrackOwl Blog: Time Tracking, Workforce Management &amp; Productivity Guides</h1><ul>${posts
+  const blogIndexNoscript = `<main><h1>TrackOwl Blog: Time Tracking, Workforce Management &amp; Comparisons</h1><ul>${posts
     .map(
       (p) =>
-        `<li><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a> — ${escapeHtml(p.excerpt)}</li>`
+        `<li><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a>: ${escapeHtml(p.excerpt)}</li>`
     )
     .join('')}</ul></main>`;
 
   const blogIndexHtml = injectSeoIntoTemplate(templateHtml, {
-    title: 'TrackOwl Blog | Time Tracking, Workforce Management & Productivity Guides',
+    title: 'TrackOwl Blog | Time Tracking, Workforce Management & Comparisons',
     description:
-      'Explore practical guides on employee time tracking, ethical screenshot monitoring, automated timesheets, attendance tracking, and Owl Lens productivity analytics.',
+      'Explore practical guides on employee time tracking, ethical screenshot monitoring, automated timesheets, Owl Lens analytics, and TrackOwl vs. Hubstaff, Time Doctor, and more.',
     keywords:
-      'employee time tracking blog, workforce management guides, employee productivity monitoring, attendance tracking, automated timesheets, ethical screenshot monitoring, activity tracking, productivity analytics',
+      'employee time tracking blog, workforce management guides, employee productivity monitoring, attendance tracking, automated timesheets, ethical screenshot monitoring, TrackOwl vs Hubstaff, TrackOwl vs Time Doctor, time tracking software comparison',
     canonicalUrl: blogIndexUrl,
     ogType: 'website',
+    ogImage: featuredPost?.coverImage?.src ? `${SITE_ORIGIN}${featuredPost.coverImage.src}` : `${SITE_ORIGIN}/logo.png`,
+    ogImageAlt: featuredPost?.coverImage?.alt,
     jsonLd: blogIndexJsonLd,
     noscriptHtml: blogIndexNoscript,
   });
@@ -275,13 +325,21 @@ function generateBlogSeoArtifacts() {
           '@type': 'BlogPosting',
           '@id': `${postUrl}#article`,
           mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+          isPartOf: { '@type': 'Blog', '@id': `${blogIndexUrl}#blog` },
+          inLanguage: 'en-US',
           headline: post.title,
           description: post.metaDescription,
-          image: postImage,
+          image: {
+            '@type': 'ImageObject',
+            url: postImage,
+            caption: post.coverImage?.caption || post.title,
+          },
           datePublished: post.publishedAt,
           dateModified: post.updatedAt,
           articleSection: post.category,
           keywords: post.keywords.join(', '),
+          wordCount: computePostWordCount(post),
+          timeRequired: `PT${post.readingTimeMinutes}M`,
           author: {
             '@type': 'Organization',
             name: post.author.name,
@@ -328,15 +386,21 @@ function generateBlogSeoArtifacts() {
       `    <meta property="article:published_time" content="${escapeHtml(post.publishedAt)}" />`,
       `    <meta property="article:modified_time" content="${escapeHtml(post.updatedAt)}" />`,
       `    <meta property="article:section" content="${escapeHtml(post.category)}" />`,
+      `    <meta property="article:author" content="${escapeHtml(post.author.name)}" />`,
+      ...post.keywords.map(
+        (kw) => `    <meta property="article:tag" content="${escapeHtml(kw)}" />`
+      ),
     ].join('\n');
 
     const postHtml = injectSeoIntoTemplate(templateHtml, {
       title: post.metaTitle,
       description: post.metaDescription,
       keywords: post.keywords.join(', '),
+      author: post.author.name,
       canonicalUrl: postUrl,
       ogType: 'article',
       ogImage: postImage,
+      ogImageAlt: post.coverImage?.alt,
       extraHeadMeta,
       jsonLd: postJsonLd,
       noscriptHtml: buildPostNoscriptHtml(post, posts),

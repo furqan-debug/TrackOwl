@@ -80,7 +80,7 @@ function OfflineSyncSvg() {
             <text x="636" y="124" fill="#CBD5E1" fontSize="11.5">reconciled</text>
 
             <text x="12" y="172" fill="#64748B" fontSize="11">
-                Zero manual recovery required — offline durations reconcile cleanly into the organization&apos;s business timezone.
+                Zero manual recovery required: offline durations reconcile cleanly into the organization&apos;s business timezone.
             </text>
         </svg>
     );
@@ -230,7 +230,7 @@ function ActivityBlocksSvg() {
     return (
         <svg viewBox="0 0 760 195" className="w-full h-auto" role="img" aria-label="One hour divided into six 10-minute activity blocks">
             <text x="12" y="24" fill="#475569" fontSize="11.5" fontWeight="600">
-                1-Hour Session Breakdown · Six 10-Minute Activity Blocks (Input presence only — zero keystroke text logged)
+                1-Hour Session Breakdown · Six 10-Minute Activity Blocks (Input presence only, zero keystroke text logged)
             </text>
             {blocks.map((b, i) => {
                 const x = 12 + i * 124;

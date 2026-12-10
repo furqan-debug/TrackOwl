@@ -33,7 +33,7 @@ Screenshots are captures taken by the desktop app during a tracked session. The 
 | Date picker | The day you are looking at |
 | Refresh | Re-reads the day, for a session still in progress |
 
-Above the grid, four figures summarise the day: **Clicks**, **Keys**, **Duration** and **Activity**. Clicks and keys are counts only — TrackOwl never records what was typed.
+Above the grid, four figures summarise the day: **Clicks**, **Keys**, **Duration** and **Activity**. Clicks and keys are counts only; TrackOwl never records what was typed.
 
 ---
 

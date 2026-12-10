@@ -7,7 +7,8 @@ export type BlogCategory =
     | 'Productivity Analytics'
     | 'Timesheets & Payroll'
     | 'Activity Tracking'
-    | 'Workforce Management';
+    | 'Workforce Management'
+    | 'Comparisons';
 
 export interface BlogListItem {
     title?: string;
@@ -129,6 +130,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     'Timesheets & Payroll',
     'Activity Tracking',
     'Workforce Management',
+    'Comparisons',
 ];
 
 export function getBlogPostBySlug(slug: string | undefined): BlogPost | undefined {
@@ -151,6 +153,28 @@ export function getRelatedBlogPosts(currentPost: BlogPost, limit = 3): BlogPost[
         }
     }
     return picked.slice(0, limit);
+}
+
+export function getBlogPostWordCount(post: BlogPost): number {
+    const parts: string[] = [post.title, post.excerpt, ...post.keyTakeaways];
+    for (const section of post.sections) {
+        parts.push(section.heading);
+        for (const block of section.blocks) {
+            if (block.type === 'paragraph' || block.type === 'subheading' || block.type === 'quote') {
+                parts.push(block.text);
+            } else if (block.type === 'callout') {
+                parts.push(block.title, block.text);
+            } else if (block.type === 'list') {
+                for (const item of block.items) {
+                    if (item.title) parts.push(item.title);
+                    parts.push(item.text);
+                }
+            } else if (block.type === 'comparison') {
+                parts.push(...block.headers, ...block.rows.flat());
+            }
+        }
+    }
+    return parts.join(' ').trim().split(/\s+/).filter(Boolean).length;
 }
 
 export function formatBlogDate(isoDate: string): string {

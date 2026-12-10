@@ -15,7 +15,7 @@ Understanding how to use the **View URL tracking** feature is essential for maxi
 > [!IMPORTANT]
 > **Plan:** This is a Premium feature. On the Basic plan the page redirects to Pricing.
 >
-> **Who can do this:** **Owner**, **Admin**, **Manager**, **Viewer** and **Client** accounts can open this page. The **User** role cannot — it sees an "Admin-only area" notice instead.
+> **Who can do this:** **Owner**, **Admin**, **Manager**, **Viewer** and **Client** accounts can open this page. The **User** role cannot; it sees an "Admin-only area" notice instead.
 
 ## Where to find it
 1. Open the TrackOwl dashboard and sign in.
@@ -31,7 +31,7 @@ Follow these steps to configure your settings properly:
 2. Open **Activity** in the left sidebar, then **Apps & URLs**, and switch to the URL view.
 3. Use the date range and the team or member filters to narrow what is shown.
 4. Open a row to see the detail behind it.
-This is a read-only view — there is nothing to save.
+This is a read-only view, so there is nothing to save.
 
 ---
 

@@ -32,7 +32,7 @@ Under **Settings → Org Settings → Telemetry**, choose whether app usage, URL
 Create projects under **Projects → Projects**, give them budgets if you bill against them, and add to-dos under **To-Dos**.
 
 ## 7. Track, then look
-Start the timer in the desktop app. Time appears under **Timesheets**. Screenshots and app usage appear under **Activity**, and totals under **Reports** — both need the Premium plan.
+Start the timer in the desktop app. Time appears under **Timesheets**. Screenshots and app usage appear under **Activity**, and totals under **Reports**: both need the Premium plan.
 
 > [!TIP]
 > Set the timezone before the first tracked day. Changing it later moves where days split, and past totals shift with it.

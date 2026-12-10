@@ -73,6 +73,11 @@ export function Blog() {
     const [isContactOpen, setIsContactOpen] = useState(false);
     const [contactType, setContactType] = useState<'sales' | 'demo' | 'general'>('demo');
 
+    const featuredPost = useMemo(
+        () => BLOG_POSTS.find((p) => p.featured) ?? BLOG_POSTS[0],
+        []
+    );
+
     const blogJsonLd = useMemo(
         () => ({
             '@context': 'https://schema.org',
@@ -82,8 +87,9 @@ export function Blog() {
                     '@id': `${SITE_ORIGIN}/blog#blog`,
                     url: `${SITE_ORIGIN}/blog`,
                     name: 'TrackOwl Journal',
+                    inLanguage: 'en-US',
                     description:
-                        'In-depth guides on employee time tracking, ethical screenshot monitoring, automated timesheets, attendance tracking, and workforce productivity analytics.',
+                        'In-depth guides on employee time tracking, ethical screenshot monitoring, automated timesheets, attendance tracking, workforce software comparisons, and productivity analytics.',
                     publisher: {
                         '@type': 'Organization',
                         name: 'TrackOwl',
@@ -131,10 +137,12 @@ export function Blog() {
     );
 
     useSeo({
-        title: 'TrackOwl Blog | Time Tracking, Workforce Management & Productivity Guides',
+        title: 'TrackOwl Blog | Time Tracking, Workforce Management & Comparisons',
         description:
-            'Explore practical guides on employee time tracking, ethical screenshot monitoring, automated timesheets, attendance tracking, and Owl Lens productivity analytics.',
+            'Explore practical guides on employee time tracking, ethical screenshot monitoring, automated timesheets, Owl Lens analytics, and TrackOwl vs. Hubstaff, Time Doctor, and more.',
         canonicalPath: '/blog',
+        ogImage: featuredPost.coverImage.src,
+        ogImageAlt: featuredPost.coverImage.alt,
         keywords: [
             'employee time tracking blog',
             'workforce management guides',
@@ -142,8 +150,9 @@ export function Blog() {
             'attendance tracking',
             'automated timesheets',
             'ethical screenshot monitoring',
-            'activity tracking',
-            'productivity analytics',
+            'TrackOwl vs Hubstaff',
+            'TrackOwl vs Time Doctor',
+            'time tracking software comparison',
         ],
         ogType: 'website',
         jsonLd: blogJsonLd,
@@ -166,10 +175,6 @@ export function Blog() {
     }, [selectedCategory, normalizedQuery]);
 
     const isEditorialFrontPage = selectedCategory === 'All' && !normalizedQuery;
-    const featuredPost = useMemo(
-        () => BLOG_POSTS.find((p) => p.featured) ?? BLOG_POSTS[0],
-        []
-    );
     const secondaryPosts = useMemo(() => {
         const rest = BLOG_POSTS.filter((p) => p.slug !== featuredPost.slug);
         return rest.slice(0, 2);
@@ -221,16 +226,16 @@ export function Blog() {
 
                 {/* TOPIC NAVIGATION & INLINE SEARCH */}
                 <section className="mx-auto max-w-[1240px] px-6 lg:px-10 border-b border-slate-200">
-                    <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 xl:gap-6 py-1">
+                    <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-0 xl:gap-5">
                         <nav
                             aria-label="Article topics"
-                            className="flex flex-wrap items-center gap-x-4 xl:gap-x-5 gap-y-1 -mb-px"
+                            className="flex items-center gap-x-4 xl:gap-x-3.5 overflow-x-auto no-scrollbar border-b border-slate-200 xl:border-b-0 -mb-px min-w-0"
                         >
                             <button
                                 type="button"
                                 onClick={() => setSelectedCategory('All')}
                                 className={twMerge(
-                                    'shrink-0 py-3.5 text-[13px] xl:text-[13.5px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
+                                    'shrink-0 py-3.5 text-[13px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
                                     selectedCategory === 'All'
                                         ? 'border-[#001338] text-[#001338] font-semibold'
                                         : 'border-transparent text-slate-500 hover:text-[#001338]'
@@ -246,7 +251,7 @@ export function Blog() {
                                         type="button"
                                         onClick={() => setSelectedCategory(category)}
                                         className={twMerge(
-                                            'shrink-0 py-3.5 text-[13px] xl:text-[13.5px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
+                                            'shrink-0 py-3.5 text-[13px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
                                             isActive
                                                 ? 'border-[#001338] text-[#001338] font-semibold'
                                                 : 'border-transparent text-slate-500 hover:text-[#001338]'
@@ -258,7 +263,7 @@ export function Blog() {
                             })}
                         </nav>
 
-                        <div className="relative w-full sm:w-64 xl:w-52 shrink-0 pb-3 xl:pb-0">
+                        <div className="relative w-full sm:w-64 xl:w-48 shrink-0 py-2.5 xl:py-0">
                             <Search className="w-4 h-4 text-slate-400 absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                                 type="search"
@@ -495,7 +500,7 @@ export function Blog() {
                                 See how TrackOwl runs across your own team
                             </h2>
                             <p className="text-base text-slate-600 leading-relaxed max-w-[56ch]">
-                                Start a free trial with desktop time tracking, automated timesheets, ethical screenshots, and Owl Lens analytics—or walk through your workflow with our team.
+                                Start a free trial with desktop time tracking, automated timesheets, ethical screenshots, and Owl Lens analytics, or walk through your workflow with our team.
                             </p>
                         </div>
                         <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3.5">

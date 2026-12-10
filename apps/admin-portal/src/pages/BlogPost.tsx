@@ -14,6 +14,7 @@ import {
     BLOG_POSTS,
     formatBlogDate,
     getBlogPostBySlug,
+    getBlogPostWordCount,
     getRelatedBlogPosts,
     type BlogBlock,
     type BlogScreenshotFrame,
@@ -72,7 +73,7 @@ function BlogContentBlock({
                 </p>
                 {block.attribution && (
                     <footer className="mt-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-                        — {block.attribution}
+                        - {block.attribution}
                     </footer>
                 )}
             </blockquote>
@@ -307,13 +308,24 @@ export function BlogPost() {
                         '@type': 'WebPage',
                         '@id': postUrl,
                     },
+                    isPartOf: {
+                        '@type': 'Blog',
+                        '@id': `${SITE_ORIGIN}/blog#blog`,
+                    },
+                    inLanguage: 'en-US',
                     headline: post.title,
                     description: post.metaDescription,
-                    image: `${SITE_ORIGIN}${post.coverImage.src}`,
+                    image: {
+                        '@type': 'ImageObject',
+                        url: `${SITE_ORIGIN}${post.coverImage.src}`,
+                        caption: post.coverImage.caption,
+                    },
                     datePublished: post.publishedAt,
                     dateModified: post.updatedAt,
                     articleSection: post.category,
                     keywords: post.keywords.join(', '),
+                    wordCount: getBlogPostWordCount(post),
+                    timeRequired: `PT${post.readingTimeMinutes}M`,
                     author: {
                         '@type': 'Organization',
                         name: post.author.name,
@@ -381,6 +393,9 @@ export function BlogPost() {
                   keywords: post.keywords,
                   ogType: 'article',
                   ogImage: post.coverImage.src,
+                  ogImageAlt: post.coverImage.alt,
+                  authorName: post.author.name,
+                  tags: post.keywords,
                   publishedTime: post.publishedAt,
                   modifiedTime: post.updatedAt,
                   section: post.category,
@@ -632,7 +647,7 @@ export function BlogPost() {
                                                 aria-hidden="true"
                                                 className="text-slate-400 select-none"
                                             >
-                                                —
+                                                •
                                             </span>
                                             <span>{item}</span>
                                         </li>

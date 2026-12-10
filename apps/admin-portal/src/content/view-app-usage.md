@@ -39,7 +39,7 @@ Follow these steps to configure your settings properly:
 2. Open **Activity** in the left sidebar, then **Apps & URLs**.
 3. Use the date range and the team or member filters to narrow what is shown.
 4. Open a row to see the detail behind it.
-This is a read-only view — there is nothing to save.
+This is a read-only view, so there is nothing to save.
 
 ---
 

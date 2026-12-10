@@ -39,7 +39,7 @@ export function SecurityPolicy() {
                     </h1>
 
                     <div className="prose prose-lg text-slate-600 font-medium leading-relaxed space-y-6">
-                        <p>At TrackOwl, security is not treated as a secondary feature — it is a core architectural principle embedded throughout our infrastructure, application design, operational workflows, and development lifecycle.</p>
+                        <p>At TrackOwl, security is not treated as a secondary feature; it is a core architectural principle embedded throughout our infrastructure, application design, operational workflows, and development lifecycle.</p>
                         <p>Because workforce analytics platforms handle operationally sensitive business information, we prioritize enterprise-grade security practices designed to protect customer environments, workforce data, and organizational integrity.</p>
                         
                         <hr className="border-slate-200 my-8" />

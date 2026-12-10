@@ -22,7 +22,7 @@ TrackOwl has six roles. A member's role decides which pages they see in the side
 | **Client** | Limited access, intended for people outside the organisation. |
 
 > [!IMPORTANT]
-> **Who can do this:** **Owner**, **Admin**, **Manager**, **Viewer** and **Client** accounts can open this page. The **User** role cannot — it sees an "Admin-only area" notice instead.
+> **Who can do this:** **Owner**, **Admin**, **Manager**, **Viewer** and **Client** accounts can open this page. The **User** role cannot; it sees an "Admin-only area" notice instead.
 
 ## Where to find it
 1. Open the TrackOwl dashboard and sign in.

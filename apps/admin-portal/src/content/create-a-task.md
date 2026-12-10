@@ -13,7 +13,7 @@ description: Learn how to manage create a task in TrackOwl.
 Understanding how to use the **Create a task** feature is essential for maximizing operational visibility and team productivity. This tool has been engineered to provide detailed insights while remaining incredibly user-friendly.
 
 > [!IMPORTANT]
-> **Who can do this:** **Owner**, **Admin**, **Manager**, **Viewer** and **Client** accounts can open this page. The **User** role cannot — it sees an "Admin-only area" notice instead.
+> **Who can do this:** **Owner**, **Admin**, **Manager**, **Viewer** and **Client** accounts can open this page. The **User** role cannot; it sees an "Admin-only area" notice instead.
 
 ## Where to find it
 1. Open the TrackOwl dashboard and sign in.
@@ -50,7 +50,7 @@ Follow these steps to configure your settings properly:
 ## Frequently Asked Questions
 
 **Q: Can I undo this action once it is saved?**  
-A: Most things can be changed back. Archiving a project is reversible. Deleting is not — a deleted project, team or to-do is gone. Screenshots cannot be deleted at all.
+A: Most things can be changed back. Archiving a project is reversible. Deleting is not; a deleted project, team or to-do is gone. Screenshots cannot be deleted at all.
 
 **Q: Can I do this from the desktop app?**  
-A: The desktop app tracks time, activity and screenshots. Everything else — settings, people, projects, reports and billing — is done in the dashboard in your browser. TrackOwl does not have a mobile app.
+A: The desktop app tracks time, activity and screenshots. Everything else (settings, people, projects, reports and billing) is done in the dashboard in your browser. TrackOwl does not have a mobile app.

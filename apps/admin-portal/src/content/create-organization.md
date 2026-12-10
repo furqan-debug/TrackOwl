@@ -7,7 +7,7 @@ description: Creating a workspace and finishing onboarding.
 # Create organization
 
 ## Overview
-A workspace is created by signing up. There is no "new organisation" button inside the dashboard — one account belongs to one workspace, and whoever signs up becomes its **Owner**.
+A workspace is created by signing up. There is no "new organisation" button inside the dashboard; one account belongs to one workspace, and whoever signs up becomes its **Owner**.
 
 > [!IMPORTANT]
 > **Who can do this:** Anyone can create a workspace. The person who creates it is the **Owner**, and the **Owner** is the only role that reaches Billing & Plans.
@@ -21,8 +21,8 @@ A workspace is created by signing up. There is no "new organisation" button insi
 ## Step-by-Step Instructions
 
 1. Complete the sign-up form.
-2. **Company** — give the workspace its details.
-3. **Finalize** — finish setup and land in the dashboard.
+2. **Company**: give the workspace its details.
+3. **Finalize**: finish setup and land in the dashboard.
 4. Open **Settings → Org Settings → Governance** and set the organisation timezone before anyone tracks time.
 5. Invite your team from **People → Members**.
 

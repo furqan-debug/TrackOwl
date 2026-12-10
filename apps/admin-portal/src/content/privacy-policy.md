@@ -7,7 +7,7 @@ description: Where the policy lives and what it covers.
 # Privacy policy
 
 ## Where to read it
-The full privacy policy is published at **trackowl.io/privacy**, and the security overview at **trackowl.io/security**. Both are public — no account needed, and they are linked from the footer of every page.
+The full privacy policy is published at **trackowl.io/privacy**, and the security overview at **trackowl.io/security**. Both are public, no account needed, and they are linked from the footer of every page.
 
 ## What it covers
 - What TrackOwl collects while a session is tracked: time, activity counts, app and site usage, and screenshots.

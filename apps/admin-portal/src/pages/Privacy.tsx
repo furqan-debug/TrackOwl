@@ -44,7 +44,7 @@ export function Privacy() {
 
                     <div className="prose prose-lg text-slate-600 font-medium leading-relaxed space-y-6">
                         <p>At TrackOwl, privacy, transparency, and ethical workforce monitoring are fundamental principles of our platform. We understand that workforce analytics and activity tracking involve sensitive operational data, which is why privacy protection is built directly into our infrastructure, product architecture, and internal policies.</p>
-                        <p>TrackOwl is designed for modern businesses and enterprise organizations that require operational visibility, accountability, and productivity insights across distributed teams — without compromising user trust or data security.</p>
+                        <p>TrackOwl is designed for modern businesses and enterprise organizations that require operational visibility, accountability, and productivity insights across distributed teams without compromising user trust or data security.</p>
                         <p>This Privacy Policy explains how TrackOwl collects, uses, stores, protects, and processes information when you use our services.</p>
                         
                         <hr className="border-slate-200 my-8" />

@@ -18,14 +18,14 @@ TrackOwl has two halves, and knowing which half does what saves a lot of hunting
 > **Who can do this:** Every role uses the desktop app the same way. What you see in the dashboard depends on your role.
 
 ## The dashboard sidebar
-- **Dashboard** — the overview you land on.
-- **Timesheets** — tracked time, and approvals for admins.
-- **Activity** — Screenshots, Apps & URLs, Activity Blocks. Needs the Premium plan.
-- **Projects** — Projects, To-Dos, Clients.
-- **Calendar** — tracked time laid out by day.
-- **Reports** — totals across members and dates. Needs the Premium plan.
-- **People** — Members and Teams.
-- **Settings** — Org Settings, Security & 2FA, Billing & Plans.
+- **Dashboard**: the overview you land on.
+- **Timesheets**: tracked time, and approvals for admins.
+- **Activity**: Screenshots, Apps & URLs, Activity Blocks. Needs the Premium plan.
+- **Projects**: Projects, To-Dos, Clients.
+- **Calendar**: tracked time laid out by day.
+- **Reports**: totals across members and dates. Needs the Premium plan.
+- **People**: Members and Teams.
+- **Settings**: Org Settings, Security & 2FA, Billing & Plans.
 
 ---
 

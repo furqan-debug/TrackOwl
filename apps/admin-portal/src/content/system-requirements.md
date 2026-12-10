@@ -17,7 +17,7 @@ The desktop app is what tracks time, activity and screenshots. It runs on:
 There is no Linux build and there is no mobile app.
 
 ## The dashboard
-Everything else — settings, people, projects, reports and billing — runs in the browser at **trackowl.io/dashboard**. Any current browser works, and there is nothing to install.
+Everything else (settings, people, projects, reports and billing) runs in the browser at **trackowl.io/dashboard**. Any current browser works, and there is nothing to install.
 
 ## Permissions the app asks for
 On macOS, TrackOwl needs **Screen Recording** permission to capture screenshots during a tracked session. Grant it in **System Settings → Privacy & Security → Screen Recording**, then restart the app. Windows does not ask for this.

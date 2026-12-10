@@ -35,7 +35,7 @@ Follow these steps to configure your settings properly:
 2. Open **Reports** in the left sidebar.
 3. Use the date range and the team or member filters to narrow what is shown.
 4. Open a row to see the detail behind it.
-This is a read-only view — there is nothing to save.
+This is a read-only view, so there is nothing to save.
 
 ---
 
@@ -48,7 +48,7 @@ This is a read-only view — there is nothing to save.
 ## Frequently Asked Questions
 
 **Q: Can I undo this action once it is saved?**  
-A: Most things can be changed back. Archiving a project is reversible. Deleting is not — a deleted project, team or to-do is gone. Screenshots cannot be deleted at all.
+A: Most things can be changed back. Archiving a project is reversible. Deleting is not; a deleted project, team or to-do is gone. Screenshots cannot be deleted at all.
 
 **Q: Can I do this from the desktop app?**  
-A: The desktop app tracks time, activity and screenshots. Everything else — settings, people, projects, reports and billing — is done in the dashboard in your browser. TrackOwl does not have a mobile app.
+A: The desktop app tracks time, activity and screenshots. Everything else (settings, people, projects, reports and billing) is done in the dashboard in your browser. TrackOwl does not have a mobile app.

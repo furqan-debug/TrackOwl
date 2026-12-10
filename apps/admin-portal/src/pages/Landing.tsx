@@ -898,7 +898,7 @@ export function Landing() {
                         <div className="lg:col-span-7 relative">
                             {/* The owl is its own layer now. It used to be baked
                                 into the showcase image with the laptop and the
-                                plant, so nothing could move it on its own — the
+                                plant, so nothing could move it on its own, so the
                                 owl has been cleared out of that image and is
                                 drawn here instead, behind the laptop so its lower
                                 body stays tucked out of sight. Only the owl

@@ -48,8 +48,8 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                                 Blog
                             </Link>
                         </h4>
-                        <ul className="space-y-2.5 text-sm text-slate-400">
-                            {BLOG_POSTS.map((post) => (
+                        <ul className="space-y-3 text-sm text-slate-400">
+                            {BLOG_POSTS.slice(0, 4).map((post) => (
                                 <li key={post.slug}>
                                     <Link
                                         to={`/blog/${post.slug}`}

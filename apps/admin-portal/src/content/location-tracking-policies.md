@@ -19,7 +19,7 @@ Understanding how to use the **Location tracking policies** feature is essential
 1. Open the TrackOwl dashboard and sign in.
 2. Go to `/dashboard/locations/job-sites`. Each job site carries its own radius, which is the area it covers.
 
-There is no separate location policy screen — the radius on each site is the policy.
+There is no separate location policy screen, the radius on each site is the policy.
 
 ---
 
@@ -44,7 +44,7 @@ Follow these steps to configure your settings properly:
 ## Frequently Asked Questions
 
 **Q: Can I undo this action once it is saved?**  
-A: Most things can be changed back. Archiving a project is reversible. Deleting is not — a deleted project, team or to-do is gone. Screenshots cannot be deleted at all.
+A: Most things can be changed back. Archiving a project is reversible. Deleting is not; a deleted project, team or to-do is gone. Screenshots cannot be deleted at all.
 
 **Q: Can I do this from the desktop app?**  
-A: The desktop app tracks time, activity and screenshots. Everything else — settings, people, projects, reports and billing — is done in the dashboard in your browser. TrackOwl does not have a mobile app.
+A: The desktop app tracks time, activity and screenshots. Everything else (settings, people, projects, reports and billing) is done in the dashboard in your browser. TrackOwl does not have a mobile app.
