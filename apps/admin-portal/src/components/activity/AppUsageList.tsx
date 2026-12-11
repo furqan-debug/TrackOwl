@@ -18,7 +18,7 @@ export function AppUsageList({ samples }: AppUsageListProps) {
     }
 
     return (
-        <div className="divide-y divide-border h-full overflow-auto no-scrollbar">
+        <div className="divide-y divide-border">
             {list.map(({ app, count, percent }, i) => (
                 <div key={i} className="flex items-center justify-between px-8 py-6 hover:bg-surface-hover transition-all duration-200 group">
                     <div className="flex items-center gap-4 min-w-0">

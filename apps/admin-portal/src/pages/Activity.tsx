@@ -678,8 +678,8 @@ export function Activity() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
                     {/* Heatmap */}
-                    <div className="lg:col-span-8">
-                        <div className="bg-surface rounded-[24px] shadow-shell-sm border border-border h-full flex flex-col overflow-hidden">
+                    <div className="lg:col-span-8 min-h-0">
+                        <div className="bg-surface rounded-[24px] shadow-shell-sm border border-border h-full max-h-[550px] flex flex-col overflow-hidden">
                             <div className="px-8 py-6 border-b border-border flex items-center justify-between bg-surface shrink-0">
                                 <div className="flex items-center gap-4">
                                     <div className="w-10 h-10 rounded-xl bg-main border border-border flex items-center justify-center text-accent shadow-shell-sm">
@@ -701,15 +701,15 @@ export function Activity() {
                                     </div>
                                 </div>
                             </div>
-                            <div className="p-8 flex-1">
+                            <div className="p-8 flex-1 min-h-0 overflow-y-auto scroll-smooth slim-scrollbar">
                                 <TimelineGrid samples={productiveSamples} targetTz={displayTimezone} />
                             </div>
                         </div>
                     </div>
 
                     {/* App Usage */}
-                    <div className="lg:col-span-4">
-                        <div className="bg-surface rounded-[24px] shadow-shell-sm border border-border h-full flex flex-col overflow-hidden">
+                    <div className="lg:col-span-4 min-h-0">
+                        <div className="bg-surface rounded-[24px] shadow-shell-sm border border-border h-full max-h-[550px] flex flex-col overflow-hidden">
                             <div className="px-8 py-6 border-b border-border flex items-center gap-4 bg-surface shrink-0">
                                 <div className="w-10 h-10 rounded-xl bg-main border border-border flex items-center justify-center text-text-muted shadow-shell-sm">
                                     <Monitor className="w-4 h-4" />
@@ -719,7 +719,7 @@ export function Activity() {
                                     <p className="text-[13px] font-medium text-text-muted mt-0.5 tracking-[0.1em]">Top utilized software</p>
                                 </div>
                             </div>
-                            <div className="flex-1 overflow-y-auto no-scrollbar">
+                            <div className="flex-1 min-h-0 overflow-y-auto scroll-smooth slim-scrollbar">
                                 <AppUsageList samples={productiveSamples} />
                             </div>
                         </div>
