@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Calculator, Clock, Percent, Search, X } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import {
     BLOG_CATEGORIES,
@@ -11,6 +11,7 @@ import {
 } from '../data/blogPosts';
 import { SITE_ORIGIN, useSeo } from '../lib/useSeo';
 import { BlogHeader, EditorialThumbnail } from '../components/blog/BlogChrome';
+import { BlogNewsletterBox } from '../components/blog/BlogNewsletterBox';
 import { Footer } from '../components/Footer';
 import { ContactModal } from './Landing';
 
@@ -68,10 +69,35 @@ function EditorialIndexRow({ post }: { post: BlogPost }) {
 
 export function Blog() {
     const navigate = useNavigate();
-    const [selectedCategory, setSelectedCategory] = useState<'All' | BlogCategory>('All');
-    const [searchQuery, setSearchQuery] = useState('');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const rawCategory = searchParams.get('category');
+    const selectedCategory: 'All' | BlogCategory =
+        rawCategory && BLOG_CATEGORIES.includes(rawCategory as BlogCategory)
+            ? (rawCategory as BlogCategory)
+            : 'All';
+    const searchQuery = searchParams.get('q') ?? '';
     const [isContactOpen, setIsContactOpen] = useState(false);
     const [contactType, setContactType] = useState<'sales' | 'demo' | 'general'>('demo');
+
+    const setSelectedCategory = (category: 'All' | BlogCategory) => {
+        const next = new URLSearchParams(searchParams);
+        if (category === 'All') {
+            next.delete('category');
+        } else {
+            next.set('category', category);
+        }
+        setSearchParams(next, { replace: true });
+    };
+
+    const setSearchQuery = (query: string) => {
+        const next = new URLSearchParams(searchParams);
+        if (!query) {
+            next.delete('q');
+        } else {
+            next.set('q', query);
+        }
+        setSearchParams(next, { replace: true });
+    };
 
     const featuredPost = useMemo(
         () => BLOG_POSTS.find((p) => p.featured) ?? BLOG_POSTS[0],
@@ -482,6 +508,102 @@ export function Blog() {
                             )}
                         </section>
                     )}
+                </div>
+
+                {/* FREE WORKFORCE CALCULATORS & TEMPLATES STRIP */}
+                <section
+                    aria-label="Free workforce calculators and templates"
+                    className="mx-auto max-w-[1240px] px-6 lg:px-10 py-14 border-t border-slate-200"
+                >
+                    <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8860B] mb-1.5">
+                                Interactive Tools &amp; Templates
+                            </p>
+                            <h2
+                                className={twMerge(
+                                    SERIF,
+                                    'text-2xl sm:text-[30px] font-medium tracking-[-0.02em] text-[#001338]'
+                                )}
+                            >
+                                Free workforce calculators for operations leaders
+                            </h2>
+                        </div>
+                        <Link
+                            to="/tools"
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#001338] hover:text-[#B8860B] transition-colors"
+                        >
+                            Explore all tools
+                            <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <Link
+                            to="/tools/roi-calculator"
+                            className="group rounded-lg border border-slate-200 bg-white p-6 hover:border-[#001338] transition-colors flex flex-col justify-between"
+                        >
+                            <div>
+                                <div className="w-9 h-9 rounded-md bg-[#F8FAFC] border border-slate-200 flex items-center justify-center text-[#001338] mb-4">
+                                    <Calculator className="w-4 h-4" />
+                                </div>
+                                <h3 className="text-base font-semibold text-[#001338] group-hover:text-blue-900 mb-1.5">
+                                    Time-Tracking ROI Calculator
+                                </h3>
+                                <p className="text-sm text-slate-600 leading-relaxed">
+                                    Estimate recovered billable hours and annual admin savings for your team size.
+                                </p>
+                            </div>
+                            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#001338] group-hover:text-[#B8860B]">
+                                Calculate ROI <ArrowRight className="w-3 h-3" />
+                            </span>
+                        </Link>
+
+                        <Link
+                            to="/tools/timesheet-calculator"
+                            className="group rounded-lg border border-slate-200 bg-white p-6 hover:border-[#001338] transition-colors flex flex-col justify-between"
+                        >
+                            <div>
+                                <div className="w-9 h-9 rounded-md bg-[#F8FAFC] border border-slate-200 flex items-center justify-center text-[#001338] mb-4">
+                                    <Clock className="w-4 h-4" />
+                                </div>
+                                <h3 className="text-base font-semibold text-[#001338] group-hover:text-blue-900 mb-1.5">
+                                    Timesheet &amp; Overtime Calculator
+                                </h3>
+                                <p className="text-sm text-slate-600 leading-relaxed">
+                                    Compute weekly regular hours, overtime pay, and export clean CSV or printable timesheets.
+                                </p>
+                            </div>
+                            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#001338] group-hover:text-[#B8860B]">
+                                Open calculator <ArrowRight className="w-3 h-3" />
+                            </span>
+                        </Link>
+
+                        <Link
+                            to="/tools/utilization-calculator"
+                            className="group rounded-lg border border-slate-200 bg-white p-6 hover:border-[#001338] transition-colors flex flex-col justify-between"
+                        >
+                            <div>
+                                <div className="w-9 h-9 rounded-md bg-[#F8FAFC] border border-slate-200 flex items-center justify-center text-[#001338] mb-4">
+                                    <Percent className="w-4 h-4" />
+                                </div>
+                                <h3 className="text-base font-semibold text-[#001338] group-hover:text-blue-900 mb-1.5">
+                                    Agency Utilization &amp; FTE Calculator
+                                </h3>
+                                <p className="text-sm text-slate-600 leading-relaxed">
+                                    Measure billable utilization, full-time equivalent capacity, and unrealized margin.
+                                </p>
+                            </div>
+                            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#001338] group-hover:text-[#B8860B]">
+                                Measure utilization <ArrowRight className="w-3 h-3" />
+                            </span>
+                        </Link>
+                    </div>
+                </section>
+
+                {/* EDITORIAL NEWSLETTER CAPTURE */}
+                <div className="mx-auto max-w-[1240px] px-6 lg:px-10 pb-14">
+                    <BlogNewsletterBox source="blog-index" compact />
                 </div>
 
                 {/* QUIET EDITORIAL CTA BAND */}

@@ -31,8 +31,8 @@ export function Footer({ onContactClick }: FooterProps = {}) {
     return (
         <footer className="bg-[#001338] pt-20 pb-10 relative z-10">
             <div className="mx-auto max-w-[1440px] xl:max-w-[1520px] px-6 lg:px-12">
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-10 lg:gap-8 mb-16">
-                    <div className="lg:col-span-2">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 lg:gap-8 mb-16">
+                    <div>
                         <h4 className="text-white font-bold mb-6 tracking-wide">Product</h4>
                         <ul className="space-y-4 text-sm text-slate-400">
                             <li><a href="#features" onClick={(e) => handleAnchorClick(e, '#features')} className="hover:text-white transition-colors">Features</a></li>
@@ -42,7 +42,40 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                         </ul>
                     </div>
 
-                    <div className="col-span-2 md:col-span-2 lg:col-span-4">
+                    <div>
+                        <h4 className="text-white font-bold mb-6 tracking-wide">
+                            <Link to="/tools" className="hover:text-[#facc15] transition-colors">
+                                Tools
+                            </Link>
+                        </h4>
+                        <ul className="space-y-3 text-sm text-slate-400">
+                            <li>
+                                <Link to="/tools/roi-calculator" className="hover:text-white transition-colors">
+                                    ROI Calculator
+                                </Link>
+                            </li>
+                            <li>
+                                <Link to="/tools/timesheet-calculator" className="hover:text-white transition-colors">
+                                    Timesheet &amp; Overtime
+                                </Link>
+                            </li>
+                            <li>
+                                <Link to="/tools/utilization-calculator" className="hover:text-white transition-colors">
+                                    Utilization &amp; FTE
+                                </Link>
+                            </li>
+                            <li className="pt-1">
+                                <Link
+                                    to="/tools"
+                                    className="text-[#facc15] hover:underline font-medium transition-colors"
+                                >
+                                    View all tools &rarr;
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
                         <h4 className="text-white font-bold mb-6 tracking-wide">
                             <Link to="/blog" className="hover:text-[#facc15] transition-colors">
                                 Blog
@@ -70,7 +103,7 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                         </ul>
                     </div>
 
-                    <div className="lg:col-span-2">
+                    <div>
                         <h4 className="text-white font-bold mb-6 tracking-wide">Company</h4>
                         <ul className="space-y-4 text-sm text-slate-400">
                             <li><a href="#" onClick={(e) => { e.preventDefault(); navigate('/about'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-white transition-colors">About us</a></li>
@@ -90,7 +123,7 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                         </ul>
                     </div>
 
-                    <div className="lg:col-span-2">
+                    <div>
                         <h4 className="text-white font-bold mb-6 tracking-wide">Legal</h4>
                         <ul className="space-y-4 text-sm text-slate-400">
                             <li><a href="#" onClick={(e) => { e.preventDefault(); navigate('/privacy'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-white transition-colors">Privacy policy</a></li>
@@ -99,7 +132,7 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                         </ul>
                     </div>
 
-                    <div className="lg:col-span-2">
+                    <div>
                         <h4 className="text-white font-bold mb-6 tracking-wide">Contact</h4>
                         <ul className="space-y-4 text-sm text-slate-400">
                             <li>

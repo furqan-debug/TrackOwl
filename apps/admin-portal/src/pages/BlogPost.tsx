@@ -3,10 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
     ArrowLeft,
     ArrowRight,
+    Calculator,
+    Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
+    Link2,
     Maximize2,
+    Share2,
     X,
 } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
@@ -26,6 +30,7 @@ import {
     InlineMarkdown,
 } from '../components/blog/BlogChrome';
 import { BlogDiagram } from '../components/blog/BlogDiagrams';
+import { BlogNewsletterBox } from '../components/blog/BlogNewsletterBox';
 import { BlogScreenshotSwitcher } from '../components/blog/BlogScreenshotSwitcher';
 import { Footer } from '../components/Footer';
 import { ContactModal } from './Landing';
@@ -293,6 +298,79 @@ export function BlogPost() {
         () => (post ? getRelatedBlogPosts(post, 3) : BLOG_POSTS.slice(0, 3)),
         [post]
     );
+    const [readingProgress, setReadingProgress] = useState(0);
+    const [activeSectionId, setActiveSectionId] = useState<string>('');
+    const [copiedLink, setCopiedLink] = useState(false);
+
+    useEffect(() => {
+        if (!post) return;
+        const onScroll = () => {
+            const doc = document.documentElement;
+            const scrollable = doc.scrollHeight - window.innerHeight;
+            if (scrollable <= 0) {
+                setReadingProgress(0);
+                return;
+            }
+            const pct = Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100));
+            setReadingProgress(pct);
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, [post]);
+
+    useEffect(() => {
+        if (!post) return;
+        const ids = [
+            ...post.sections.map((s) => s.id),
+            ...(post.faqs.length > 0 ? ['frequently-asked-questions'] : []),
+        ];
+        const elements = ids
+            .map((id) => document.getElementById(id))
+            .filter((el): el is HTMLElement => el !== null);
+
+        if (elements.length === 0) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                if (visible.length > 0 && visible[0].target.id) {
+                    setActiveSectionId(visible[0].target.id);
+                }
+            },
+            {
+                rootMargin: '-110px 0px -65% 0px',
+                threshold: [0, 0.25],
+            }
+        );
+
+        elements.forEach((el) => observer.observe(el));
+        return () => observer.disconnect();
+    }, [post]);
+
+    const handleCopyLink = async () => {
+        if (!post) return;
+        const shareUrl = `${SITE_ORIGIN}/blog/${post.slug}`;
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setCopiedLink(true);
+            window.setTimeout(() => setCopiedLink(false), 2000);
+        } catch {
+            // Fallback ignored if clipboard permissions are restricted
+        }
+    };
+
+    const handleLinkedInShare = () => {
+        if (!post) return;
+        const shareUrl = encodeURIComponent(`${SITE_ORIGIN}/blog/${post.slug}`);
+        window.open(
+            `https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`,
+            '_blank',
+            'noopener,noreferrer'
+        );
+    };
 
     const postJsonLd = useMemo(() => {
         if (!post) return undefined;
@@ -329,7 +407,8 @@ export function BlogPost() {
                     author: {
                         '@type': 'Organization',
                         name: post.author.name,
-                        url: SITE_ORIGIN,
+                        description: post.author.role,
+                        url: `${SITE_ORIGIN}/about`,
                     },
                     publisher: {
                         '@type': 'Organization',
@@ -492,6 +571,17 @@ export function BlogPost() {
 
     return (
         <div className="light blog-editorial min-h-screen bg-white font-sans text-slate-900 flex flex-col justify-between">
+            {/* Subtle Reading Progress Bar */}
+            <div
+                aria-hidden="true"
+                className="fixed top-0 left-0 right-0 z-50 h-[2.5px] bg-transparent pointer-events-none"
+            >
+                <div
+                    className="h-full bg-[#B8860B] transition-[width] duration-75 ease-out"
+                    style={{ width: `${readingProgress}%` }}
+                />
+            </div>
+
             <BlogHeader />
 
             <main className="flex-1 pt-24 sm:pt-28">
@@ -539,12 +629,42 @@ export function BlogPost() {
                                 <span className="mx-2 text-slate-300">·</span>
                                 <span>{post.author.role}</span>
                             </div>
-                            <div className="flex items-center gap-2.5 tabular-nums">
+                            <div className="flex flex-wrap items-center gap-3 tabular-nums">
                                 <time dateTime={post.publishedAt}>
                                     {formatBlogDate(post.publishedAt)}
                                 </time>
                                 <span className="text-slate-300">·</span>
                                 <span>{post.readingTimeMinutes} min read</span>
+                                <span className="hidden sm:inline text-slate-300">·</span>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={handleCopyLink}
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#001338] transition-colors cursor-pointer"
+                                        aria-label="Copy article link"
+                                    >
+                                        {copiedLink ? (
+                                            <>
+                                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                                <span className="text-emerald-700">Copied</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Link2 className="w-3.5 h-3.5" />
+                                                <span>Copy link</span>
+                                            </>
+                                        )}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleLinkedInShare}
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#001338] transition-colors cursor-pointer"
+                                        aria-label="Share article on LinkedIn"
+                                    >
+                                        <Share2 className="w-3.5 h-3.5" />
+                                        <span>Share</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </header>
@@ -657,30 +777,66 @@ export function BlogPost() {
 
                             {/* Article Sections */}
                             <div className="space-y-11">
-                                {post.sections.map((section) => (
-                                    <section
-                                        key={section.id}
-                                        id={section.id}
-                                        className="scroll-mt-28 space-y-4"
-                                    >
-                                        <h2
-                                            className={twMerge(
-                                                SERIF,
-                                                'text-[24px] sm:text-[28px] tracking-[-0.015em] leading-[1.24] text-[#001338]'
-                                            )}
+                                {post.sections.map((section, sectionIdx) => (
+                                    <div key={section.id}>
+                                        <section
+                                            id={section.id}
+                                            className="scroll-mt-28 space-y-4"
                                         >
-                                            {section.heading}
-                                        </h2>
-                                        <div className="space-y-4">
-                                            {section.blocks.map((block, idx) => (
-                                                <BlogContentBlock
-                                                    key={idx}
-                                                    block={block}
-                                                    onZoomFrame={openZoomFrame}
-                                                />
-                                            ))}
-                                        </div>
-                                    </section>
+                                            <h2
+                                                className={twMerge(
+                                                    SERIF,
+                                                    'text-[24px] sm:text-[28px] tracking-[-0.015em] leading-[1.24] text-[#001338]'
+                                                )}
+                                            >
+                                                {section.heading}
+                                            </h2>
+                                            <div className="space-y-4">
+                                                {section.blocks.map((block, idx) => (
+                                                    <BlogContentBlock
+                                                        key={idx}
+                                                        block={block}
+                                                        onZoomFrame={openZoomFrame}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </section>
+
+                                        {/* Contextual Mid-Article Inline CTA */}
+                                        {sectionIdx === 1 && post.sections.length >= 4 && (
+                                            <aside
+                                                aria-label="Try TrackOwl"
+                                                className="mt-11 rounded-lg border border-slate-200 bg-[#F8FAFC] px-6 py-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#B8860B] mb-1">
+                                                        See It In Practice
+                                                    </p>
+                                                    <p className="text-[15px] font-semibold text-[#001338] leading-snug">
+                                                        {post.cta.heading}
+                                                    </p>
+                                                    <p className="mt-1 text-[13.5px] text-slate-600 leading-relaxed">
+                                                        Transparent time tracking, automated timesheets, and Owl Lens starting at $2.99/user.
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-2.5 shrink-0">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate('/signup')}
+                                                        className="px-4 py-2 rounded-lg bg-[#001338] text-white text-xs sm:text-sm font-semibold hover:bg-[#18315e] transition-colors cursor-pointer whitespace-nowrap"
+                                                    >
+                                                        {post.cta.primaryLabel}
+                                                    </button>
+                                                    <Link
+                                                        to="/tools"
+                                                        className="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-[#001338] text-xs sm:text-sm font-semibold hover:border-[#001338] transition-colors whitespace-nowrap"
+                                                    >
+                                                        Free calculators
+                                                    </Link>
+                                                </div>
+                                            </aside>
+                                        )}
+                                    </div>
                                 ))}
                             </div>
 
@@ -718,8 +874,35 @@ export function BlogPost() {
                                 </section>
                             )}
 
+                            {/* Author Bio & Editorial Standards (E-E-A-T) */}
+                            <section
+                                aria-label="About the author"
+                                className="mt-12 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-start gap-4"
+                            >
+                                <div className="w-11 h-11 rounded-full bg-[#001338] text-white font-editorial-serif text-lg font-medium flex items-center justify-center shrink-0">
+                                    TO
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                                        <h3 className="text-[15px] font-semibold text-[#001338]">
+                                            {post.author.name}
+                                        </h3>
+                                        <span className="text-xs font-medium text-slate-500">
+                                            {post.author.role}
+                                        </span>
+                                    </div>
+                                    <p className="mt-1.5 text-[14px] leading-[1.68] text-slate-600">
+                                        Researched and verified against live TrackOwl product workflows by our workforce operations and engineering team. Last reviewed on{' '}
+                                        <time dateTime={post.updatedAt}>
+                                            {formatBlogDate(post.updatedAt)}
+                                        </time>
+                                        .
+                                    </p>
+                                </div>
+                            </section>
+
                             {/* End-of-Article Editorial CTA */}
-                            <section className="mt-14 pt-9 border-t-2 border-[#001338]">
+                            <section className="mt-10 pt-9 border-t-2 border-[#001338]">
                                 <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B8860B] mb-2">
                                     {post.cta.eyebrow}
                                 </span>
@@ -757,6 +940,13 @@ export function BlogPost() {
                                     </Link>
                                 </div>
                             </section>
+
+                            {/* Editorial Newsletter Capture */}
+                            <BlogNewsletterBox
+                                source={`article:${post.slug}`}
+                                compact
+                                className="mt-10"
+                            />
                         </article>
 
                         {/* Right Sticky Editorial Rail (Aligned to Right Edge of Hero & Grid) */}
@@ -766,21 +956,34 @@ export function BlogPost() {
                                     On This Page
                                 </div>
                                 <ol className="space-y-2.5 text-[13.5px] leading-snug">
-                                    {post.sections.map((section) => (
-                                        <li key={section.id}>
-                                            <a
-                                                href={`#${section.id}`}
-                                                className="text-slate-600 hover:text-[#001338] transition-colors block"
-                                            >
-                                                {section.heading}
-                                            </a>
-                                        </li>
-                                    ))}
+                                    {post.sections.map((section) => {
+                                        const isActive = activeSectionId === section.id;
+                                        return (
+                                            <li key={section.id}>
+                                                <a
+                                                    href={`#${section.id}`}
+                                                    className={twMerge(
+                                                        'block transition-colors pl-2.5 -ml-2.5 border-l-2',
+                                                        isActive
+                                                            ? 'border-[#B8860B] text-[#001338] font-semibold'
+                                                            : 'border-transparent text-slate-600 hover:text-[#001338]'
+                                                    )}
+                                                >
+                                                    {section.heading}
+                                                </a>
+                                            </li>
+                                        );
+                                    })}
                                     {post.faqs.length > 0 && (
                                         <li>
                                             <a
                                                 href="#frequently-asked-questions"
-                                                className="text-slate-600 hover:text-[#001338] transition-colors block"
+                                                className={twMerge(
+                                                    'block transition-colors pl-2.5 -ml-2.5 border-l-2',
+                                                    activeSectionId === 'frequently-asked-questions'
+                                                        ? 'border-[#B8860B] text-[#001338] font-semibold'
+                                                        : 'border-transparent text-slate-600 hover:text-[#001338]'
+                                                )}
                                             >
                                                 Frequently Asked Questions
                                             </a>
@@ -811,6 +1014,13 @@ export function BlogPost() {
                                     >
                                         Request a demo <ArrowRight className="w-3.5 h-3.5" />
                                     </button>
+                                    <Link
+                                        to="/tools"
+                                        className="text-slate-500 hover:text-[#001338] inline-flex items-center gap-1.5 transition-colors pt-1"
+                                    >
+                                        <Calculator className="w-3.5 h-3.5" />
+                                        Free ROI &amp; timesheet tools
+                                    </Link>
                                 </div>
                             </div>
                         </aside>

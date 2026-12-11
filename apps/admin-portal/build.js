@@ -411,14 +411,101 @@ function generateBlogSeoArtifacts() {
     fs.writeFileSync(path.join(postDir, 'index.html'), postHtml, 'utf-8');
   }
 
-  // 3. Ensure dist/sitemap.xml includes /blog and all articles
+  // 3. Pre-render static SEO pages for Free Workforce Tools & Calculators
+  const toolsPages = [
+    {
+      pathSegment: '',
+      title: 'Free Workforce Calculators & Timesheet Templates | TrackOwl',
+      description:
+        'Free interactive ROI, weekly timesheet & overtime pay, and agency billable utilization calculators built for remote and hybrid teams.',
+      keywords:
+        'free timesheet calculator, time tracking roi calculator, overtime calculator, billable utilization calculator, free timesheet templates',
+      schemaType: 'CollectionPage',
+    },
+    {
+      pathSegment: 'roi-calculator',
+      title: 'Free Time-Tracking ROI & Unbilled Hours Calculator | TrackOwl',
+      description:
+        'Calculate annual revenue recovered from unbilled minutes and manual timesheet administration. Compare time-tracking ROI for remote teams and agencies.',
+      keywords:
+        'time tracking roi calculator, unbilled hours calculator, timesheet admin savings, agency time tracking roi',
+      schemaType: 'WebApplication',
+    },
+    {
+      pathSegment: 'timesheet-calculator',
+      title: 'Free Timesheet & Overtime Pay Calculator (CSV & Print) | TrackOwl',
+      description:
+        'Calculate weekly work hours, unpaid breaks, and 1.5x overtime pay instantly. Export to CSV, print clean timesheets, or download free weekly and bi-weekly templates.',
+      keywords:
+        'free timesheet calculator, overtime pay calculator, weekly hours calculator, free timesheet template csv, bi-weekly timesheet template',
+      schemaType: 'WebApplication',
+    },
+    {
+      pathSegment: 'utilization-calculator',
+      title: 'Free Billable Utilization & FTE Calculator for Agencies | TrackOwl',
+      description:
+        'Compute agency billable utilization rate, full-time equivalent (FTE) capacity, and revenue gap from non-billable hours in seconds.',
+      keywords:
+        'billable utilization calculator, fte calculator, agency capacity planning calculator, billable hours utilization rate',
+      schemaType: 'WebApplication',
+    },
+  ];
+
+  const toolsDir = path.join(distDir, 'tools');
+  fs.mkdirSync(toolsDir, { recursive: true });
+
+  for (const tool of toolsPages) {
+    const toolUrl = tool.pathSegment
+      ? `${SITE_ORIGIN}/tools/${tool.pathSegment}`
+      : `${SITE_ORIGIN}/tools`;
+    const toolJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': tool.schemaType,
+      name: tool.title,
+      url: toolUrl,
+      description: tool.description,
+      ...(tool.schemaType === 'WebApplication'
+        ? {
+            applicationCategory: 'BusinessApplication',
+            operatingSystem: 'Web',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          }
+        : {}),
+    };
+
+    const toolHtml = injectSeoIntoTemplate(templateHtml, {
+      title: tool.title,
+      description: tool.description,
+      keywords: tool.keywords,
+      canonicalUrl: toolUrl,
+      ogType: 'website',
+      ogImage: `${SITE_ORIGIN}/logo.png`,
+      jsonLd: toolJsonLd,
+      noscriptHtml: `<main><h1>${escapeHtml(tool.title)}</h1><p>${escapeHtml(tool.description)}</p></main>`,
+    });
+
+    const outDir = tool.pathSegment ? path.join(toolsDir, tool.pathSegment) : toolsDir;
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, 'index.html'), toolHtml, 'utf-8');
+  }
+
+  // 4. Ensure dist/sitemap.xml includes /blog, all articles, and /tools
   const latestPostDate = posts.reduce(
     (latest, p) => (p.updatedAt > latest ? p.updatedAt : latest),
-    '2026-12-09'
+    '2026-12-12'
   );
   const sitemapEntries = [
     { loc: `${SITE_ORIGIN}/`, lastmod: latestPostDate, changefreq: 'weekly', priority: '1.0' },
     { loc: `${SITE_ORIGIN}/blog`, lastmod: latestPostDate, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${SITE_ORIGIN}/tools`, lastmod: latestPostDate, changefreq: 'monthly', priority: '0.85' },
+    ...toolsPages
+      .filter((t) => t.pathSegment)
+      .map((t) => ({
+        loc: `${SITE_ORIGIN}/tools/${t.pathSegment}`,
+        lastmod: latestPostDate,
+        changefreq: 'monthly',
+        priority: '0.85',
+      })),
     ...posts.map((p) => ({
       loc: `${SITE_ORIGIN}/blog/${p.slug}`,
       lastmod: p.updatedAt || p.publishedAt,
@@ -440,7 +527,45 @@ function generateBlogSeoArtifacts() {
     .join('\n')}\n</urlset>\n`;
 
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
-  console.log(`>>> Pre-rendered /blog and ${posts.length} SEO blog articles + sitemap.xml`);
+
+  // 5. Generate dist/rss.xml for TrackOwl Journal
+  const sortedByDate = [...posts].sort((a, b) =>
+    (b.publishedAt || '').localeCompare(a.publishedAt || '')
+  );
+  const rssItems = sortedByDate
+    .map((post) => {
+      const link = `${SITE_ORIGIN}/blog/${post.slug}`;
+      const pubDate = new Date(`${post.publishedAt}T09:00:00Z`).toUTCString();
+      return [
+        '    <item>',
+        `      <title>${escapeHtml(post.title)}</title>`,
+        `      <link>${escapeHtml(link)}</link>`,
+        `      <guid isPermaLink="true">${escapeHtml(link)}</guid>`,
+        `      <pubDate>${escapeHtml(pubDate)}</pubDate>`,
+        `      <category>${escapeHtml(post.category)}</category>`,
+        `      <description>${escapeHtml(post.metaDescription || post.excerpt)}</description>`,
+        '    </item>',
+      ].join('\n');
+    })
+    .join('\n');
+
+  const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>TrackOwl Journal</title>
+    <link>${SITE_ORIGIN}/blog</link>
+    <description>Practical essays, product guides, and workforce analytics research from TrackOwl.</description>
+    <language>en-us</language>
+    <atom:link href="${SITE_ORIGIN}/rss.xml" rel="self" type="application/rss+xml" />
+${rssItems}
+  </channel>
+</rss>
+`;
+
+  fs.writeFileSync(path.join(distDir, 'rss.xml'), rssXml, 'utf-8');
+  console.log(
+    `>>> Pre-rendered /blog, ${posts.length} SEO blog articles, ${toolsPages.length} /tools pages + sitemap.xml + rss.xml`
+  );
 }
 
 try {
