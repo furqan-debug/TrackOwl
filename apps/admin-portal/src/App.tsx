@@ -42,7 +42,6 @@ const Locations = lazyPage(() => import('./pages/Locations'), 'Locations');
 const JobSites = lazyPage(() => import('./pages/JobSites'), 'JobSites');
 const Todos = lazyPage(() => import('./pages/Todos'), 'Todos');
 const Clients = lazyPage(() => import('./pages/Clients'), 'Clients');
-const Approvals = lazyPage(() => import('./pages/Approvals'), 'Approvals');
 const AppUsage = lazyPage(() => import('./pages/AppUsage'), 'AppUsage');
 const ActivityBlocks = lazyPage(() => import('./pages/ActivityBlocks'), 'ActivityBlocks');
 const OwlLens = lazyPage(() => import('./pages/OwlLens'), 'OwlLens');
@@ -214,7 +213,6 @@ function App() {
                           <Route path="/people" element={<RepRoute><People /></RepRoute>} />
                           <Route path="/people/:id/edit" element={<RepRoute><MemberFormPage /></RepRoute>} />
                           <Route path="/people/teams" element={<RepRoute><Teams /></RepRoute>} />
-                          <Route path="/timesheets/approvals" element={<RepRoute><Approvals /></RepRoute>} />
                           <Route path="/schedules" element={<RepRoute><Schedules /></RepRoute>} />
                           <Route path="/locations" element={<RepRoute><Locations /></RepRoute>} />
                           <Route path="/locations/job-sites" element={<RepRoute><JobSites /></RepRoute>} />
