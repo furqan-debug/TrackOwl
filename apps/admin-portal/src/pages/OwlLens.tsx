@@ -855,8 +855,8 @@ export function OwlLens() {
                         {isAdmin && (
                             <p className={clsx('sm:mr-auto text-[14px]', SECONDARY_TEXT)}>
                                 Manage site rules in{' '}
-                                <Link to="/dashboard/settings/security" onClick={closeNonProductive} className="font-medium text-text-main underline hover:opacity-80">
-                                    Security &amp; 2FA
+                                <Link to="/dashboard/settings?tab=telemetry" onClick={closeNonProductive} className="font-medium text-text-main underline hover:opacity-80">
+                                    Settings &rarr; Telemetry
                                 </Link>
                             </p>
                         )}

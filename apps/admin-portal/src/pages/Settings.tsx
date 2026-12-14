@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
     Save, CheckCircle, Database,
     ShieldCheck, Mail, HardDrive, Loader2, ChevronDown, Check
@@ -42,15 +43,36 @@ const DEFAULTS: AppSettings = {
 
 type SettingCategory = 'governance' | 'telemetry' | 'notifications' | 'system';
 
+const VALID_SETTING_CATEGORIES: readonly SettingCategory[] = [
+    'governance',
+    'telemetry',
+    'notifications',
+    'system',
+];
+
 export function SettingsPage() {
     const { profile } = useAuth();
+    const [searchParams, setSearchParams] = useSearchParams();
     const isRestricted = profile?.role !== 'Admin' && profile?.role !== 'Owner';
     const [settings, setSettings] = useState<AppSettings>(DEFAULTS);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [activeCategory, setActiveCategory] = useState<SettingCategory>('governance');
+    const rawTab = searchParams.get('tab');
+    const activeCategory: SettingCategory =
+        rawTab && VALID_SETTING_CATEGORIES.includes(rawTab as SettingCategory)
+            ? (rawTab as SettingCategory)
+            : 'governance';
+    const setActiveCategory = (category: SettingCategory) => {
+        const next = new URLSearchParams(searchParams);
+        if (category === 'governance') {
+            next.delete('tab');
+        } else {
+            next.set('tab', category);
+        }
+        setSearchParams(next, { replace: true });
+    };
     // Separate from `loading` so the button only pulses for a press, not for
     // the initial page load.
     const [refreshing, setRefreshing] = useState(false);
