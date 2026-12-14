@@ -35,17 +35,13 @@ const Activity = lazyPage(() => import('./pages/Activity'), 'Activity');
 const Timesheets = lazyPage(() => import('./pages/Timesheets'), 'Timesheets');
 const Reports = lazyPage(() => import('./pages/Reports'), 'Reports');
 const DailyTotals = lazyPage(() => import('./pages/DailyTotals'), 'DailyTotals');
-const AmountsOwed = lazyPage(() => import('./pages/AmountsOwed'), 'AmountsOwed');
-const PaymentsReport = lazyPage(() => import('./pages/PaymentsReport'), 'PaymentsReport');
 const People = lazyPage(() => import('./pages/People'), 'People');
 const Projects = lazyPage(() => import('./pages/Projects'), 'Projects');
 const Schedules = lazyPage(() => import('./pages/Schedules'), 'Schedules');
-const UrlTracking = lazyPage(() => import('./pages/UrlTracking'), 'UrlTracking');
 const Locations = lazyPage(() => import('./pages/Locations'), 'Locations');
 const JobSites = lazyPage(() => import('./pages/JobSites'), 'JobSites');
 const Todos = lazyPage(() => import('./pages/Todos'), 'Todos');
 const Clients = lazyPage(() => import('./pages/Clients'), 'Clients');
-const Approvals = lazyPage(() => import('./pages/Approvals'), 'Approvals');
 const AppUsage = lazyPage(() => import('./pages/AppUsage'), 'AppUsage');
 const ActivityBlocks = lazyPage(() => import('./pages/ActivityBlocks'), 'ActivityBlocks');
 const OwlLens = lazyPage(() => import('./pages/OwlLens'), 'OwlLens');
@@ -74,7 +70,6 @@ const ProjectFormPage = lazyPage(() => import('./pages/ProjectFormPage'), 'Proje
 const MemberFormPage = lazyPage(() => import('./pages/MemberFormPage'), 'MemberFormPage');
 const Billing = lazyPage(() => import('./pages/Billing'), 'Billing');
 const Pricing = lazyPage(() => import('./pages/Pricing'), 'Pricing');
-const MockCheckout = lazyPage(() => import('./pages/MockCheckout'), 'MockCheckout');
 const SupportAdminLogin = lazyPage(() => import('./pages/SupportAdminLogin'), 'SupportAdminLogin');
 const SupportAdminDashboard = lazyPage(() => import('./pages/SupportAdminDashboard'), 'SupportAdminDashboard');
 const SupportPage = lazyPage(() => import('./pages/SupportPage'), 'SupportPage');
@@ -213,13 +208,11 @@ function App() {
                           <Route path="/reports" element={<PremiumRoute><Reports /></PremiumRoute>} />
                           <Route path="/reports/daily" element={<PremiumRoute><DailyTotals /></PremiumRoute>} />
                           <Route path="/pricing" element={<Pricing />} />
-                          <Route path="/pricing/mock-checkout" element={<MockCheckout />} />
 
                           {/* ── Admin-only pages (User role sees RepRoute AccessDenied) */}
                           <Route path="/people" element={<RepRoute><People /></RepRoute>} />
                           <Route path="/people/:id/edit" element={<RepRoute><MemberFormPage /></RepRoute>} />
                           <Route path="/people/teams" element={<RepRoute><Teams /></RepRoute>} />
-                          <Route path="/timesheets/approvals" element={<RepRoute><Approvals /></RepRoute>} />
                           <Route path="/schedules" element={<RepRoute><Schedules /></RepRoute>} />
                           <Route path="/locations" element={<RepRoute><Locations /></RepRoute>} />
                           <Route path="/locations/job-sites" element={<RepRoute><JobSites /></RepRoute>} />
@@ -232,9 +225,6 @@ function App() {
                           <Route path="/settings/billing" element={<RepRoute><Billing /></RepRoute>} />
                           <Route path="/settings/billing/change-plan" element={<RepRoute><ChangePlan /></RepRoute>} />
                           <Route path="/member-timeline" element={<RepRoute><PremiumRoute><MemberTimeline /></PremiumRoute></RepRoute>} />
-                          <Route path="/url-tracking" element={<RepRoute><PremiumRoute><UrlTracking /></PremiumRoute></RepRoute>} />
-                          <Route path="/reports/owed" element={<RepRoute><PremiumRoute><AmountsOwed /></PremiumRoute></RepRoute>} />
-                          <Route path="/reports/payments" element={<RepRoute><PremiumRoute><PaymentsReport /></PremiumRoute></RepRoute>} />
 
                           <Route path="*" element={<Navigate to="/dashboard" replace />} />
                         </Routes>
