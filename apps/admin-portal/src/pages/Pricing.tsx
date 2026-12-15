@@ -69,7 +69,7 @@ export function Pricing() {
                         planType: selectedPlan.planType,
                         billingCycle: isMonthly ? 'Monthly' : 'Yearly',
                         seatsCount: Math.max(1, seats - 1), // subtract free owner seat
-                        // Pass trial flag so Stripe enforces the 7-day trial natively
+                        // Pass trial flag so Stripe enforces the 14-day trial natively
                         isTrial: selectedPlan.planType === 'Premium' && organization?.subscription_status === 'None'
                     })
                 });
@@ -94,7 +94,7 @@ export function Pricing() {
         try {
             const isTrial = selectedPlan.planType === 'Premium' && organization.subscription_status === 'None';
             const trialEndsAt = isTrial 
-                ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+                ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString()
                 : organization.trial_ends_at;
 
             const isBasicSelect = selectedPlan.planType === 'Basic';
@@ -164,7 +164,7 @@ export function Pricing() {
             ],
             buttonLabel: isPremium
                 ? (organization?.subscription_status === 'Trial' ? 'Current Plan (Trial)' : 'Current Plan')
-                : (organization?.subscription_status === 'None' ? 'Start 7-Day Free Trial' : 'Upgrade to Premium'),
+                : (organization?.subscription_status === 'None' ? 'Start 14-Day Free Trial' : 'Upgrade to Premium'),
             popular: true,
             planType: 'Premium'
         }
@@ -436,7 +436,7 @@ export function Pricing() {
             {/* Trial Note */}
             <div className="mt-8 text-center">
                 <p className="text-[11px] font-bold text-text-muted uppercase tracking-[0.2em]">
-                    * 7-day free trial applies to Premium plans only. Cancel anytime.
+                    * 14-day free trial applies to Premium plans only. Cancel anytime.
                 </p>
             </div>
         </PageLayout>

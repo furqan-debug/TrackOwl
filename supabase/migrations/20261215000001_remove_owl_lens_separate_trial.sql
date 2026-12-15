@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Remove leftover separate Owl Lens "quiet trial" state.
--- Owl Lens follows the organization's Premium plan (including its 7-day free
+-- Owl Lens follows the organization's Premium plan (including its 14-day free
 -- trial) via public.is_premium_org(org.id) and never runs a separate trial.
 -- ============================================================================
 

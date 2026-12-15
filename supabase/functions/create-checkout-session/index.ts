@@ -130,9 +130,9 @@ serve(async (req) => {
       success_url: `${origin}/dashboard/settings/billing?success=true&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/dashboard/settings/billing?success=false`,
       subscription_data: {
-        // Apply 7-day free trial for new Premium subscribers — Stripe enforces this natively:
+        // Apply 14-day free trial for new Premium subscribers — Stripe enforces this natively:
         // card is not charged until the trial ends, and subscription.status becomes 'trialing'
-        ...(isTrial && planType === "Premium" ? { trial_period_days: 7 } : {}),
+        ...(isTrial && planType === "Premium" ? { trial_period_days: 14 } : {}),
         metadata: {
           organization_id: org.id,
         },

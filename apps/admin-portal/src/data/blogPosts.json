@@ -1785,7 +1785,7 @@
               [
                 "Starting paid price",
                 "Starter at $4.99/user/mo annual ($7 monthly); 2-seat minimum",
-                "Basic at $2.99/user/mo annual ($3.99 monthly); 7-day Premium trial"
+                "Basic at $2.99/user/mo annual ($3.99 monthly); 14-day Premium trial"
               ],
               [
                 "Full proof + analytics tier",
@@ -1906,7 +1906,7 @@
     "cta": {
       "eyebrow": "Switch Without Spyware",
       "heading": "Get full proof of work and Owl Lens analytics at $4.99/user",
-      "description": "Try TrackOwl Premium free for 7 days across Windows, macOS, and Linux, with no screenshot caps and no stealth agents.",
+      "description": "Try TrackOwl Premium free for 14 days across Windows, macOS, and Linux, with no screenshot caps and no stealth agents.",
       "primaryLabel": "Start free trial",
       "secondaryLabel": "Request a demo"
     },
@@ -2083,7 +2083,7 @@
       },
       {
         "question": "Can we migrate a remote team from Time Doctor to TrackOwl without downtime?",
-        "answer": "Yes. You can create your projects in TrackOwl, invite team members by email, and deploy the native Windows, macOS, or Linux desktop client during your 7-day Premium trial before switching over."
+        "answer": "Yes. You can create your projects in TrackOwl, invite team members by email, and deploy the native Windows, macOS, or Linux desktop client during your 14-day Premium trial before switching over."
       }
     ],
     "relatedSlugs": [
@@ -2094,7 +2094,7 @@
     "cta": {
       "eyebrow": "Transparent Pricing, Built-In Intelligence",
       "heading": "Get Owl Lens, timesheets, and ethical proof of work without add-on fees",
-      "description": "Start a 7-day free trial of TrackOwl Premium or book a walkthrough for your operations team.",
+      "description": "Start a 14-day free trial of TrackOwl Premium or book a walkthrough for your operations team.",
       "primaryLabel": "Start free trial",
       "secondaryLabel": "Request a demo"
     },
@@ -2431,7 +2431,7 @@
     "cta": {
       "eyebrow": "Analytics That Power Operations",
       "heading": "Unify project tracking, timesheets, and Owl Lens in one workspace",
-      "description": "No expensive annual lock-ins or screenshot add-ons. Start your 7-day TrackOwl Premium trial today.",
+      "description": "No expensive annual lock-ins or screenshot add-ons. Start your 14-day TrackOwl Premium trial today.",
       "primaryLabel": "Start free trial",
       "secondaryLabel": "Request a demo"
     },
@@ -2752,7 +2752,7 @@
     "faqs": [
       {
         "question": "Does TrackOwl have a free plan for solo freelancers like Toggl Track?",
-        "answer": "TrackOwl is built for teams and offers a 7-day free trial of Premium, followed by Basic at $2.99/user/month annual ($3.99 monthly) and Premium at $4.99/user/month annual ($6.99 monthly)."
+        "answer": "TrackOwl is built for teams and offers a 14-day free trial of Premium, followed by Basic at $2.99/user/month annual ($3.99 monthly) and Premium at $4.99/user/month annual ($6.99 monthly)."
       },
       {
         "question": "Will switching from Toggl Track to TrackOwl feel invasive to developers or designers?",
