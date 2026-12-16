@@ -102,6 +102,8 @@ export const navStructure: NavGroup[] = [
         children: [
             // Org-level settings — admin/owner only
             { name: 'Org Settings', path: '/dashboard/settings', allowedRoles: ['Owner', 'Admin'] },
+            // Native Integrations — Premium + admin/owner only
+            { name: 'Integrations', path: '/dashboard/settings/integrations', allowedRoles: ['Owner', 'Admin'], requiresPremium: true },
             // Security & 2FA is personal — all roles including User
             { name: 'Security & 2FA', path: '/dashboard/settings/security' },
             // Billing — owner only

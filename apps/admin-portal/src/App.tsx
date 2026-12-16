@@ -46,6 +46,7 @@ const AppUsage = lazyPage(() => import('./pages/AppUsage'), 'AppUsage');
 const ActivityBlocks = lazyPage(() => import('./pages/ActivityBlocks'), 'ActivityBlocks');
 const OwlLens = lazyPage(() => import('./pages/OwlLens'), 'OwlLens');
 const SettingsPage = lazyPage(() => import('./pages/Settings'), 'SettingsPage');
+const Integrations = lazyPage(() => import('./pages/Integrations'), 'Integrations');
 const SecurityPage = lazyPage(() => import('./pages/Security'), 'SecurityPage');
 const ProfilePage = lazyPage(() => import('./pages/Profile'), 'ProfilePage');
 const Landing = lazyPage(() => import('./pages/Landing'), 'Landing');
@@ -222,6 +223,7 @@ function App() {
                           <Route path="/projects/new" element={<RepRoute><ProjectFormPage /></RepRoute>} />
                           <Route path="/projects/:id/edit" element={<RepRoute><ProjectFormPage /></RepRoute>} />
                           <Route path="/settings" element={<RepRoute><SettingsPage /></RepRoute>} />
+                          <Route path="/settings/integrations" element={<RepRoute><PremiumRoute><Integrations /></PremiumRoute></RepRoute>} />
                           <Route path="/settings/billing" element={<RepRoute><Billing /></RepRoute>} />
                           <Route path="/settings/billing/change-plan" element={<RepRoute><ChangePlan /></RepRoute>} />
                           <Route path="/member-timeline" element={<RepRoute><PremiumRoute><MemberTimeline /></PremiumRoute></RepRoute>} />
