@@ -242,6 +242,28 @@ export function Projects() {
         }
     }
 
+    async function handleBulkDelete() {
+        if (selectedIds.size === 0 || isViewer) return;
+        const count = selectedIds.size;
+        if (!window.confirm(`Permanently delete ${count} selected ${count === 1 ? 'project' : 'projects'}? This cannot be undone.`)) {
+            return;
+        }
+        setLoading(true);
+        try {
+            const { error } = await supabase
+                .from('projects')
+                .delete()
+                .in('id', Array.from(selectedIds));
+            if (error) throw error;
+            setSelectedIds(new Set());
+            invalidateProjectsCache();
+            await fetchProjects();
+        } catch (err) {
+            console.error(err);
+            setLoading(false);
+        }
+    }
+
     const stats = useMemo(() => {
         const total = projects.length;
         const overBudget = projects.filter(p => ((p.tracked_seconds || 0) / 3600) > (p.budget_limit || Infinity)).length;
@@ -345,16 +367,26 @@ export function Projects() {
                             </div>
 
                             <div className="flex items-center gap-3">
-                                {selectedIds.size > 0 && (
-                                    <button
-                                        onClick={handleBulkArchive}
-                                        className="h-10 px-5 bg-slate-900 text-white rounded-xl text-[11px] font-bold flex items-center gap-2 shadow-shell-sm transition-all hover:brightness-110"
-                                    >
-                                        <Archive className="w-4 h-4" />
-                                        {activeTab === 'Active' ? 'Archive' : 'Restore'} ({selectedIds.size})
-                                    </button>
+                                {selectedIds.size > 0 && !isViewer && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={handleBulkArchive}
+                                            className="h-10 px-5 bg-slate-900 text-white rounded-xl text-[11px] font-bold flex items-center gap-2 shadow-shell-sm transition-all hover:brightness-110 cursor-pointer"
+                                        >
+                                            <Archive className="w-4 h-4" />
+                                            {activeTab === 'Active' ? 'Archive' : 'Restore'} ({selectedIds.size})
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleBulkDelete}
+                                            className="h-10 px-5 bg-rose-600 text-white rounded-xl text-[11px] font-bold flex items-center gap-2 shadow-shell-sm transition-all hover:bg-rose-700 cursor-pointer"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                            Delete ({selectedIds.size})
+                                        </button>
+                                    </>
                                 )}
-                                
                             </div>
                         </div>
 
