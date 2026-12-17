@@ -3,8 +3,7 @@ import type { CalendarSessionEvent, PayrollExportRow } from '../lib/exportPreset
 
 export type WebhookProvider = 'slack' | 'ms_teams' | 'discord' | 'google_chat' | 'webhook';
 
-export type IntegrationProvider =
-    | WebhookProvider
+export type ProjectSyncProvider =
     | 'github'
     | 'jira'
     | 'linear'
@@ -12,6 +11,22 @@ export type IntegrationProvider =
     | 'clickup'
     | 'asana'
     | 'gitlab';
+
+export type IntegrationProvider = WebhookProvider | ProjectSyncProvider;
+
+export interface ProjectSyncResult {
+    ok: boolean;
+    projectsCreated: number;
+    projectsUpdated: number;
+    tasksCreated: number;
+    tasksUpdated: number;
+    tasksClosed: number;
+    projectsFetched: number;
+    tasksFetched: number;
+}
+
+const SAFE_INTEGRATION_COLUMNS =
+    'id, organization_id, provider, category, display_name, enabled, config, last_synced_at, last_status, last_error, created_at, updated_at';
 
 export type IntegrationEventType =
     | 'owl_lens.flagged'
@@ -63,7 +78,7 @@ export const integrationsService = {
     async listIntegrations(organizationId: string): Promise<OrgIntegration[]> {
         const { data, error } = await supabase
             .from('org_integrations')
-            .select('*')
+            .select(SAFE_INTEGRATION_COLUMNS)
             .eq('organization_id', organizationId)
             .order('created_at', { ascending: true });
         if (error) throw error;
@@ -121,7 +136,7 @@ export const integrationsService = {
                 })
                 .eq('id', params.id)
                 .eq('organization_id', params.organizationId)
-                .select('*')
+                .select(SAFE_INTEGRATION_COLUMNS)
                 .single();
             if (error) throw error;
             return data as OrgIntegration;
@@ -138,7 +153,7 @@ export const integrationsService = {
                 config,
                 created_by: params.createdBy ?? null,
             })
-            .select('*')
+            .select(SAFE_INTEGRATION_COLUMNS)
             .single();
         if (error) throw error;
         return data as OrgIntegration;
@@ -201,6 +216,95 @@ export const integrationsService = {
             throw new Error('No delivery result returned by webhook dispatcher.');
         }
         return first;
+    },
+
+    async connectProjectIntegration(params: {
+        organizationId: string;
+        provider: ProjectSyncProvider;
+        config: Record<string, string>;
+        secrets: Record<string, string>;
+    }): Promise<{ integrationId: string; accountLabel: string }> {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData.session?.access_token;
+        if (!token) throw new Error('You must be signed in to connect integrations.');
+
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+        const resp = await fetch(`${supabaseUrl}/functions/v1/sync-project-integration`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+                apikey: anonKey,
+            },
+            body: JSON.stringify({
+                action: 'connect',
+                organizationId: params.organizationId,
+                provider: params.provider,
+                config: params.config,
+                secrets: params.secrets,
+            }),
+        });
+
+        const json = (await resp.json()) as {
+            ok?: boolean;
+            integrationId?: string;
+            accountLabel?: string;
+            error?: string;
+        };
+
+        if (!resp.ok || !json.integrationId) {
+            throw new Error(json.error || `Edge Function returned HTTP ${resp.status}`);
+        }
+
+        return {
+            integrationId: json.integrationId,
+            accountLabel: json.accountLabel || '',
+        };
+    },
+
+    async syncProjectIntegration(
+        organizationId: string,
+        integrationId: string
+    ): Promise<ProjectSyncResult> {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData.session?.access_token;
+        if (!token) throw new Error('You must be signed in to sync integrations.');
+
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+        const resp = await fetch(`${supabaseUrl}/functions/v1/sync-project-integration`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+                apikey: anonKey,
+            },
+            body: JSON.stringify({
+                action: 'sync',
+                organizationId,
+                integrationId,
+            }),
+        });
+
+        const json = (await resp.json()) as Partial<ProjectSyncResult> & { error?: string };
+
+        if (!resp.ok || !json.ok) {
+            throw new Error(json.error || `Sync failed with HTTP ${resp.status}`);
+        }
+
+        return {
+            ok: true,
+            projectsCreated: json.projectsCreated ?? 0,
+            projectsUpdated: json.projectsUpdated ?? 0,
+            tasksCreated: json.tasksCreated ?? 0,
+            tasksUpdated: json.tasksUpdated ?? 0,
+            tasksClosed: json.tasksClosed ?? 0,
+            projectsFetched: json.projectsFetched ?? 0,
+            tasksFetched: json.tasksFetched ?? 0,
+        };
     },
 
     async fetchPayrollExportRows(

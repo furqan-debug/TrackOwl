@@ -76,8 +76,9 @@ ALTER TABLE public.todos
   ADD COLUMN IF NOT EXISTS external_source text,
   ADD COLUMN IF NOT EXISTS external_id text;
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_todos_org_external_unique
-  ON public.todos (organization_id, external_source, external_id)
+-- todos has no organization_id; it is org-scoped through its project.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_todos_project_external_unique
+  ON public.todos (project_id, external_source, external_id)
   WHERE external_source IS NOT NULL AND external_id IS NOT NULL;
 
 -- Updated-at trigger for org_integrations

@@ -28,6 +28,7 @@ import {
     type IntegrationDeliveryLog,
     type IntegrationEventType,
     type OrgIntegration,
+    type ProjectSyncProvider,
     type WebhookProvider,
 } from '../services/integrations.service';
 import {
@@ -36,7 +37,7 @@ import {
     type PayrollPresetId,
 } from '../lib/exportPresets';
 
-type TabKey = 'all' | 'alerts' | 'automation' | 'exports';
+type TabKey = 'all' | 'alerts' | 'automation' | 'projects' | 'exports';
 
 interface WebhookCatalogEntry {
     provider: WebhookProvider;
@@ -168,14 +169,233 @@ const PAYROLL_PRESETS: Array<{
     },
 ];
 
-const PHASE_2_PREVIEW = [
-    'GitHub Issues',
-    'Jira Cloud',
-    'Linear',
-    'Trello',
-    'ClickUp',
-    'Asana',
-    'GitLab',
+interface ProjectSyncField {
+    key: string;
+    label: string;
+    placeholder: string;
+    required?: boolean;
+    type?: 'text' | 'email' | 'url' | 'password';
+    help?: string;
+}
+
+interface ProjectSyncCatalogEntry {
+    provider: ProjectSyncProvider;
+    name: string;
+    tagline: string;
+    syncsLabel: string;
+    docsUrl: string;
+    steps: string[];
+    configFields: ProjectSyncField[];
+    secretFields: ProjectSyncField[];
+}
+
+const PROJECT_SYNC_CATALOG: ProjectSyncCatalogEntry[] = [
+    {
+        provider: 'github',
+        name: 'GitHub',
+        tagline: 'Import active repositories as TrackOwl Projects and open issues as Todos.',
+        syncsLabel: 'Repos → Projects · Issues → Todos',
+        docsUrl: 'https://github.com/settings/tokens?type=beta',
+        steps: [
+            'Open GitHub Settings → Developer settings → Personal access tokens (Fine-grained).',
+            'Grant Read-only access to Repository Metadata and Issues.',
+            'Paste the token below (and optional Org/Owner filter), save to verify, then click Sync Now.',
+        ],
+        configFields: [
+            {
+                key: 'owner',
+                label: 'Organization or username (optional)',
+                placeholder: 'e.g. digireps-org (leave blank for all accessible repos)',
+            },
+        ],
+        secretFields: [
+            {
+                key: 'token',
+                label: 'Personal Access Token',
+                placeholder: 'github_pat_...',
+                required: true,
+                type: 'password',
+            },
+        ],
+    },
+    {
+        provider: 'jira',
+        name: 'Jira Cloud',
+        tagline: 'Sync Jira Cloud projects and open issues directly into TrackOwl.',
+        syncsLabel: 'Projects → Projects · Issues → Todos',
+        docsUrl: 'https://id.atlassian.com/manage-profile/security/api-tokens',
+        steps: [
+            'Open Atlassian Account Security → API tokens and click Create API token.',
+            'Enter your Jira Cloud site URL (https://yourteam.atlassian.net) and account email.',
+            'Paste the API token below, save to verify, and click Sync Now.',
+        ],
+        configFields: [
+            {
+                key: 'site_url',
+                label: 'Jira Cloud site URL',
+                placeholder: 'https://yourteam.atlassian.net',
+                required: true,
+                type: 'url',
+            },
+            {
+                key: 'email',
+                label: 'Atlassian account email',
+                placeholder: 'ops@company.com',
+                required: true,
+                type: 'email',
+            },
+        ],
+        secretFields: [
+            {
+                key: 'token',
+                label: 'Atlassian API Token',
+                placeholder: 'ATATT3xFfGF0...',
+                required: true,
+                type: 'password',
+            },
+        ],
+    },
+    {
+        provider: 'linear',
+        name: 'Linear',
+        tagline: 'Pull Linear teams as Projects and active issues into TrackOwl Todos.',
+        syncsLabel: 'Teams → Projects · Issues → Todos',
+        docsUrl: 'https://linear.app/settings/api',
+        steps: [
+            'In Linear, go to Settings → Account → Security & Access → Personal API keys.',
+            'Create a read-only API key named "TrackOwl".',
+            'Paste the key below, verify your account, and sync.',
+        ],
+        configFields: [],
+        secretFields: [
+            {
+                key: 'token',
+                label: 'Linear Personal API Key',
+                placeholder: 'lin_api_...',
+                required: true,
+                type: 'password',
+            },
+        ],
+    },
+    {
+        provider: 'trello',
+        name: 'Trello',
+        tagline: 'Import open Trello boards as Projects and cards as TrackOwl Todos.',
+        syncsLabel: 'Boards → Projects · Cards → Todos',
+        docsUrl: 'https://trello.com/power-ups/admin',
+        steps: [
+            'Open Trello Power-Up Admin Portal and copy your API Key.',
+            'Click the Token link on the API Key page to generate a free read token.',
+            'Paste both values below, verify, and run Sync Now.',
+        ],
+        configFields: [],
+        secretFields: [
+            {
+                key: 'api_key',
+                label: 'Trello API Key',
+                placeholder: '32-character API key',
+                required: true,
+                type: 'password',
+            },
+            {
+                key: 'token',
+                label: 'Trello Token',
+                placeholder: 'ATTA...',
+                required: true,
+                type: 'password',
+            },
+        ],
+    },
+    {
+        provider: 'clickup',
+        name: 'ClickUp',
+        tagline: 'Sync ClickUp Lists as Projects and open tasks into TrackOwl Todos.',
+        syncsLabel: 'Lists → Projects · Tasks → Todos',
+        docsUrl: 'https://app.clickup.com/settings/apps',
+        steps: [
+            'In ClickUp, go to Settings → Apps and generate a Personal API Token.',
+            'Paste the token below (Workspace ID is optional — defaults to your primary workspace).',
+            'Save to verify your account, then click Sync Now.',
+        ],
+        configFields: [
+            {
+                key: 'workspace_id',
+                label: 'Workspace / Team ID (optional)',
+                placeholder: 'Leave blank to use your first ClickUp workspace',
+            },
+        ],
+        secretFields: [
+            {
+                key: 'token',
+                label: 'Personal API Token',
+                placeholder: 'pk_...',
+                required: true,
+                type: 'password',
+            },
+        ],
+    },
+    {
+        provider: 'asana',
+        name: 'Asana',
+        tagline: 'Import active Asana projects and incomplete tasks into TrackOwl.',
+        syncsLabel: 'Projects → Projects · Tasks → Todos',
+        docsUrl: 'https://app.asana.com/0/my-apps',
+        steps: [
+            'Open Asana Developer Console (My Apps) and create a Personal Access Token.',
+            'Paste the token below (Workspace GID is optional — defaults to your primary workspace).',
+            'Save to verify and click Sync Now.',
+        ],
+        configFields: [
+            {
+                key: 'workspace_id',
+                label: 'Workspace GID (optional)',
+                placeholder: 'Leave blank to use your first Asana workspace',
+            },
+        ],
+        secretFields: [
+            {
+                key: 'token',
+                label: 'Personal Access Token',
+                placeholder: '2/120...',
+                required: true,
+                type: 'password',
+            },
+        ],
+    },
+    {
+        provider: 'gitlab',
+        name: 'GitLab',
+        tagline: 'Sync GitLab projects and open issues from GitLab.com or self-managed instances.',
+        syncsLabel: 'Projects → Projects · Issues → Todos',
+        docsUrl: 'https://gitlab.com/-/user_settings/personal_access_tokens',
+        steps: [
+            'In GitLab, open Preferences → Access Tokens and create a token with read_api scope.',
+            'Optional: enter a Group path or custom HTTPS GitLab base URL.',
+            'Save to verify your account, then click Sync Now.',
+        ],
+        configFields: [
+            {
+                key: 'group',
+                label: 'Group / Namespace (optional)',
+                placeholder: 'e.g. my-company (leave blank for all member projects)',
+            },
+            {
+                key: 'base_url',
+                label: 'GitLab Base URL (optional)',
+                placeholder: 'https://gitlab.com',
+                type: 'url',
+            },
+        ],
+        secretFields: [
+            {
+                key: 'token',
+                label: 'Personal Access Token (read_api)',
+                placeholder: 'glpat-...',
+                required: true,
+                type: 'password',
+            },
+        ],
+    },
 ];
 
 function getDefaultDateRange(): { start: string; end: string } {
@@ -234,6 +454,19 @@ export function Integrations() {
     const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
     const [copiedSecret, setCopiedSecret] = useState(false);
     const [deliveryLogs, setDeliveryLogs] = useState<IntegrationDeliveryLog[]>([]);
+
+    // Phase 2 Project Sync modal & quick-sync state
+    const [pmModalOpen, setPmModalOpen] = useState(false);
+    const [pmProvider, setPmProvider] = useState<ProjectSyncProvider>('github');
+    const [pmEditingId, setPmEditingId] = useState<string | undefined>(undefined);
+    const [pmConfig, setPmConfig] = useState<Record<string, string>>({});
+    const [pmSecrets, setPmSecrets] = useState<Record<string, string>>({});
+    const [pmSaving, setPmSaving] = useState(false);
+    const [pmSyncingId, setPmSyncingId] = useState<string | null>(null);
+    const [pmError, setPmError] = useState<string | null>(null);
+    const [pmFeedback, setPmFeedback] = useState<{ success: boolean; message: string } | null>(null);
+    const [pmLogs, setPmLogs] = useState<IntegrationDeliveryLog[]>([]);
+    const [pmBanner, setPmBanner] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
     const loadIntegrations = useCallback(
         async (isManual = false) => {
@@ -475,8 +708,118 @@ export function Integrations() {
         [modalProvider]
     );
 
+    const activePmMeta = useMemo(
+        () => PROJECT_SYNC_CATALOG.find((c) => c.provider === pmProvider)!,
+        [pmProvider]
+    );
+
+    const openPmModal = async (provider: ProjectSyncProvider, existing?: OrgIntegration) => {
+        const meta = PROJECT_SYNC_CATALOG.find((c) => c.provider === provider)!;
+        const cfg: Record<string, string> = {};
+        for (const f of meta.configFields) {
+            cfg[f.key] = String(existing?.config?.[f.key] ?? '');
+        }
+        setPmProvider(provider);
+        setPmEditingId(existing?.id);
+        setPmConfig(cfg);
+        setPmSecrets({});
+        setPmError(null);
+        setPmFeedback(null);
+        setPmLogs([]);
+        setPmModalOpen(true);
+
+        if (existing?.id && orgId) {
+            try {
+                const logs = await integrationsService.listDeliveryLogs(orgId, existing.id, 8);
+                setPmLogs(logs);
+            } catch {
+                // Non-blocking
+            }
+        }
+    };
+
+    const handleSavePm = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!orgId) return;
+        setPmSaving(true);
+        setPmError(null);
+        setPmFeedback(null);
+
+        try {
+            const res = await integrationsService.connectProjectIntegration({
+                organizationId: orgId,
+                provider: pmProvider,
+                config: pmConfig,
+                secrets: pmSecrets,
+            });
+            setPmEditingId(res.integrationId);
+            setPmSecrets({});
+            await loadIntegrations(true);
+            setPmFeedback({
+                success: true,
+                message: `Verified as ${res.accountLabel || activePmMeta.name}. Click "Sync Now" to import projects & tasks.`,
+            });
+        } catch (err) {
+            setPmError(err instanceof Error ? err.message : 'Could not verify credentials.');
+        } finally {
+            setPmSaving(false);
+        }
+    };
+
+    const handleRunPmSync = async (integrationId: string, providerName: string, inModal = false) => {
+        if (!orgId) return;
+        setPmSyncingId(integrationId);
+        if (inModal) {
+            setPmError(null);
+            setPmFeedback(null);
+        } else {
+            setPmBanner(null);
+        }
+
+        try {
+            const res = await integrationsService.syncProjectIntegration(orgId, integrationId);
+            const summary = `${providerName} synced: ${res.projectsCreated} new / ${res.projectsUpdated} updated projects, ${res.tasksCreated} new / ${res.tasksUpdated} updated / ${res.tasksClosed} closed tasks.`;
+            if (inModal) {
+                setPmFeedback({ success: true, message: summary });
+                const logs = await integrationsService.listDeliveryLogs(orgId, integrationId, 8);
+                setPmLogs(logs);
+            } else {
+                setPmBanner({ type: 'ok', text: summary });
+            }
+            await loadIntegrations(true);
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Sync failed.';
+            if (inModal) {
+                setPmFeedback({ success: false, message: msg });
+            } else {
+                setPmBanner({ type: 'err', text: `${providerName}: ${msg}` });
+            }
+            await loadIntegrations(true);
+        } finally {
+            setPmSyncingId(null);
+        }
+    };
+
+    const handleDeletePm = async () => {
+        if (!orgId || !pmEditingId) return;
+        if (!window.confirm(`Disconnect ${activePmMeta.name}? Previously imported projects and tasks in TrackOwl will remain.`)) {
+            return;
+        }
+        setPmSaving(true);
+        try {
+            await integrationsService.deleteIntegration(orgId, pmEditingId);
+            setPmModalOpen(false);
+            await loadIntegrations(true);
+        } catch (err) {
+            setPmError(err instanceof Error ? err.message : 'Failed to disconnect.');
+        } finally {
+            setPmSaving(false);
+        }
+    };
+
     const showAlerts = activeTab === 'all' || activeTab === 'alerts';
     const showAutomation = activeTab === 'all' || activeTab === 'automation';
+    const showProjects = activeTab === 'all' || activeTab === 'projects';
     const showExports = activeTab === 'all' || activeTab === 'exports';
 
     return (
@@ -518,6 +861,7 @@ export function Integrations() {
                                     { id: 'all', label: 'All Integrations' },
                                     { id: 'alerts', label: 'Alerts & Chat (4)' },
                                     { id: 'automation', label: 'Webhooks & Zapier' },
+                                    { id: 'projects', label: 'Project Sync (7)' },
                                     { id: 'exports', label: 'Payroll & Calendar (6)' },
                                 ] as Array<{ id: TabKey; label: string }>
                             ).map((tab) => (
@@ -853,29 +1197,138 @@ export function Integrations() {
                         </section>
                     )}
 
-                    {/* PHASE 2 PREVIEW STRIP */}
-                    {activeTab === 'all' && (
-                        <section className="pt-4 border-t border-border">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div className="flex items-center gap-2.5">
-                                    <FolderGit2 className="w-4 h-4 text-text-muted shrink-0" />
-                                    <p className="text-sm text-text-muted">
-                                        <span className="font-semibold text-text-main">
-                                            Phase 2 — Project &amp; Issue Sync (Next):
-                                        </span>{' '}
-                                        Direct API token sync into TrackOwl Projects &amp; Todos.
-                                    </p>
+                    {/* SECTION 4: PROJECT & TASK SYNC (PHASE 2 — 7 PROVIDERS) */}
+                    {showProjects && (
+                        <section className="space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-2">
+                                    <FolderGit2 className="w-4 h-4 text-text-muted" />
+                                    <h2 className="text-base font-semibold text-text-main">
+                                        Project &amp; Issue Sync
+                                    </h2>
                                 </div>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {PHASE_2_PREVIEW.map((tool) => (
-                                        <span
-                                            key={tool}
-                                            className="px-2.5 py-0.5 rounded-full bg-surface-hover border border-border text-xs text-text-muted"
+                                <span className="text-xs text-text-muted">
+                                    Pulls active projects &amp; open tasks into TrackOwl Projects and Todos — duplicate-safe
+                                </span>
+                            </div>
+
+                            {pmBanner && (
+                                <div
+                                    className={clsx(
+                                        'rounded-xl border px-4 py-3 text-sm flex items-center gap-2.5',
+                                        pmBanner.type === 'ok'
+                                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                            : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                    )}
+                                >
+                                    {pmBanner.type === 'ok' ? (
+                                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                                    ) : (
+                                        <AlertCircle className="w-4 h-4 shrink-0" />
+                                    )}
+                                    <span>{pmBanner.text}</span>
+                                </div>
+                            )}
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {PROJECT_SYNC_CATALOG.map((item) => {
+                                    const existing = integrations.find(
+                                        (i) => i.provider === item.provider
+                                    );
+                                    const isConnected = Boolean(existing?.enabled);
+                                    const hasError = existing?.last_status === 'error';
+                                    const accountLabel =
+                                        typeof existing?.config?.account_label === 'string'
+                                            ? existing.config.account_label
+                                            : '';
+                                    const isSyncing = Boolean(
+                                        existing && pmSyncingId === existing.id
+                                    );
+
+                                    return (
+                                        <Card
+                                            key={item.provider}
+                                            className="p-5 flex flex-col justify-between gap-4"
                                         >
-                                            {tool}
-                                        </span>
-                                    ))}
-                                </div>
+                                            <div className="space-y-2.5">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="min-w-0">
+                                                        <h3 className="text-[15px] font-semibold text-text-main">
+                                                            {item.name}
+                                                        </h3>
+                                                        <p className="text-[11px] text-text-muted mt-0.5 truncate">
+                                                            {accountLabel
+                                                                ? `Connected as ${accountLabel}`
+                                                                : item.syncsLabel}
+                                                        </p>
+                                                    </div>
+
+                                                    {existing ? (
+                                                        <span
+                                                            className={clsx(
+                                                                'px-2.5 py-0.5 rounded-full text-xs font-medium border shrink-0',
+                                                                hasError
+                                                                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                                                                    : isConnected
+                                                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                                                                    : 'bg-surface-hover text-text-muted border-border'
+                                                            )}
+                                                        >
+                                                            {hasError
+                                                                ? 'Sync error'
+                                                                : isConnected
+                                                                ? 'Connected'
+                                                                : 'Paused'}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-hover text-text-muted border border-border shrink-0">
+                                                            Not connected
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                <p className="text-sm text-text-muted leading-relaxed">
+                                                    {item.tagline}
+                                                </p>
+                                            </div>
+
+                                            <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
+                                                <span className="text-xs text-text-muted tabular-nums truncate">
+                                                    {existing?.last_synced_at
+                                                        ? `Synced ${formatRelativeTime(existing.last_synced_at)}`
+                                                        : 'Free API token'}
+                                                </span>
+
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    {existing && isConnected && (
+                                                        <button
+                                                            type="button"
+                                                            disabled={isSyncing}
+                                                            onClick={() =>
+                                                                handleRunPmSync(existing.id, item.name)
+                                                            }
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity cursor-pointer"
+                                                        >
+                                                            {isSyncing ? (
+                                                                <Loader2 className="w-3 h-3 animate-spin" />
+                                                            ) : (
+                                                                <RefreshCw className="w-3 h-3" />
+                                                            )}
+                                                            Sync
+                                                        </button>
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openPmModal(item.provider, existing)}
+                                                        className="px-3 py-1.5 rounded-lg border border-border bg-main hover:bg-surface-hover text-xs font-semibold text-text-main transition-colors cursor-pointer"
+                                                    >
+                                                        {existing ? 'Configure' : 'Connect'}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Card>
+                                    );
+                                })}
                             </div>
                         </section>
                     )}
@@ -1145,6 +1598,189 @@ export function Integrations() {
                                                     HTTP {log.status_code}
                                                 </span>
                                             )}
+                                        </div>
+                                        <span className="text-text-muted tabular-nums shrink-0">
+                                            {formatRelativeTime(log.created_at)}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </form>
+            </Modal>
+
+            {/* PROJECT & TASK SYNC CONFIGURATION MODAL (PHASE 2) */}
+            <Modal
+                isOpen={pmModalOpen}
+                onClose={() => setPmModalOpen(false)}
+                title={`${pmEditingId ? 'Configure' : 'Connect'} ${activePmMeta.name}`}
+                subtitle={activePmMeta.tagline}
+                maxWidth="max-w-xl"
+                height="h-auto"
+                footer={
+                    <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+                        <div>
+                            {pmEditingId && (
+                                <button
+                                    type="button"
+                                    onClick={handleDeletePm}
+                                    disabled={pmSaving || pmSyncingId === pmEditingId}
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                                >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Disconnect
+                                </button>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                            {pmEditingId && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        handleRunPmSync(pmEditingId, activePmMeta.name, true)
+                                    }
+                                    disabled={pmSyncingId === pmEditingId || pmSaving}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-hover text-sm font-medium text-text-main transition-colors disabled:opacity-60 cursor-pointer"
+                                >
+                                    {pmSyncingId === pmEditingId ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    ) : (
+                                        <RefreshCw className="w-3.5 h-3.5" />
+                                    )}
+                                    Sync Now
+                                </button>
+                            )}
+                            <button
+                                type="submit"
+                                form="pm-sync-integration-form"
+                                disabled={pmSaving || pmSyncingId === pmEditingId}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white dark:text-slate-950 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+                            >
+                                {pmSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                                Save &amp; Verify
+                            </button>
+                        </div>
+                    </div>
+                }
+            >
+                <form id="pm-sync-integration-form" onSubmit={handleSavePm} className="space-y-5">
+                    <div className="rounded-xl border border-border bg-main p-4 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-semibold text-text-main">Quick setup</p>
+                            <a
+                                href={activePmMeta.docsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                            >
+                                Get token <ExternalLink className="w-3 h-3" />
+                            </a>
+                        </div>
+                        <ol className="list-decimal list-inside space-y-1 text-xs text-text-muted leading-relaxed">
+                            {activePmMeta.steps.map((step, i) => (
+                                <li key={i}>{step}</li>
+                            ))}
+                        </ol>
+                    </div>
+
+                    {pmError && (
+                        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400">
+                            {pmError}
+                        </div>
+                    )}
+
+                    {pmFeedback && (
+                        <div
+                            className={clsx(
+                                'rounded-lg border px-3.5 py-2.5 text-xs flex items-center gap-2',
+                                pmFeedback.success
+                                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                    : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                            )}
+                        >
+                            {pmFeedback.success ? (
+                                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            ) : (
+                                <AlertCircle className="w-4 h-4 shrink-0" />
+                            )}
+                            <span>{pmFeedback.message}</span>
+                        </div>
+                    )}
+
+                    {activePmMeta.configFields.map((field) => (
+                        <div key={field.key}>
+                            <label
+                                htmlFor={`pm-cfg-${field.key}`}
+                                className="block text-xs font-medium text-text-main mb-1.5"
+                            >
+                                {field.label}
+                            </label>
+                            <input
+                                id={`pm-cfg-${field.key}`}
+                                type={field.type || 'text'}
+                                required={field.required}
+                                value={pmConfig[field.key] ?? ''}
+                                onChange={(e) =>
+                                    setPmConfig((prev) => ({ ...prev, [field.key]: e.target.value }))
+                                }
+                                placeholder={field.placeholder}
+                                className="w-full rounded-lg border border-border bg-main px-3 py-2 text-sm text-text-main focus:border-primary focus:outline-none"
+                            />
+                        </div>
+                    ))}
+
+                    {activePmMeta.secretFields.map((field) => (
+                        <div key={field.key}>
+                            <label
+                                htmlFor={`pm-sec-${field.key}`}
+                                className="block text-xs font-medium text-text-main mb-1.5 flex items-center gap-1.5"
+                            >
+                                <KeyRound className="w-3.5 h-3.5 text-text-muted" />
+                                {field.label}
+                            </label>
+                            <input
+                                id={`pm-sec-${field.key}`}
+                                type="password"
+                                autoComplete="off"
+                                required={field.required && !pmEditingId}
+                                value={pmSecrets[field.key] ?? ''}
+                                onChange={(e) =>
+                                    setPmSecrets((prev) => ({ ...prev, [field.key]: e.target.value }))
+                                }
+                                placeholder={
+                                    pmEditingId
+                                        ? 'Stored securely — leave blank to keep existing token'
+                                        : field.placeholder
+                                }
+                                className="w-full rounded-lg border border-border bg-main px-3 py-2 text-sm text-text-main font-mono focus:border-primary focus:outline-none"
+                            />
+                        </div>
+                    ))}
+
+                    <p className="text-[11px] text-text-muted leading-relaxed">
+                        API tokens are stored write-only on the server and are never returned to the browser. Re-syncing updates titles and marks closed items Done without creating duplicates.
+                    </p>
+
+                    {pmLogs.length > 0 && (
+                        <div className="space-y-2 pt-2 border-t border-border">
+                            <p className="text-xs font-semibold text-text-main">Recent syncs</p>
+                            <div className="divide-y divide-border rounded-lg border border-border bg-main max-h-36 overflow-y-auto slim-scrollbar">
+                                {pmLogs.map((log) => (
+                                    <div
+                                        key={log.id}
+                                        className="px-3 py-2 flex items-center justify-between gap-3 text-xs"
+                                    >
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <span
+                                                className={clsx(
+                                                    'w-2 h-2 rounded-full shrink-0',
+                                                    log.success ? 'bg-emerald-500' : 'bg-amber-500'
+                                                )}
+                                            />
+                                            <span className="text-text-main truncate">
+                                                {log.response_excerpt || log.event_type}
+                                            </span>
                                         </div>
                                         <span className="text-text-muted tabular-nums shrink-0">
                                             {formatRelativeTime(log.created_at)}
