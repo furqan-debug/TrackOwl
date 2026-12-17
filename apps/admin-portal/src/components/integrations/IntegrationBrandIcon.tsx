@@ -62,9 +62,9 @@ const SVG_ICONS: Partial<Record<BrandIconKey, SimpleIconDef>> = {
     ical: siGooglecalendar,
 };
 
-const MONOGRAMS: Partial<Record<BrandIconKey, { letter: string; color: string; label: string }>> = {
-    gusto: { letter: 'g', color: '#F45D48', label: 'Gusto' },
-    deel: { letter: 'd', color: '#15357A', label: 'Deel' },
+const MONOGRAMS: Partial<Record<BrandIconKey, { letter: string; color: string }>> = {
+    gusto: { letter: 'g', color: '#F45D48' },
+    deel: { letter: 'd', color: '#15357A' },
 };
 
 interface IntegrationBrandIconProps {
@@ -82,24 +82,20 @@ export function IntegrationBrandIcon({
         size === 'sm' ? 'w-8 h-8 rounded-lg' : size === 'lg' ? 'w-11 h-11 rounded-xl' : 'w-10 h-10 rounded-xl';
     const glyphSize = size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-5 h-5' : 'w-[19px] h-[19px]';
 
+    // Crisp light tile in both themes so dark vendor marks (Slack #4A154B,
+    // GitHub #181717, Jira #0052CC, Deel #15357A) stay 100% legible in dark mode.
+    const tileClasses = clsx(
+        boxSize,
+        'bg-white dark:bg-slate-100 border border-slate-200 dark:border-white/20 shadow-xs flex items-center justify-center shrink-0',
+        className
+    );
+
     const icon = SVG_ICONS[brand];
-    const isDarkMono = brand === 'github';
 
     if (icon) {
         return (
-            <div
-                className={clsx(
-                    boxSize,
-                    'border border-border bg-main flex items-center justify-center shrink-0',
-                    className
-                )}
-                aria-hidden="true"
-            >
-                <svg
-                    viewBox="0 0 24 24"
-                    className={clsx(glyphSize, isDarkMono && 'text-slate-900 dark:text-white fill-current')}
-                    style={isDarkMono ? undefined : { fill: `#${icon.hex}` }}
-                >
+            <div className={tileClasses} aria-hidden="true">
+                <svg viewBox="0 0 24 24" className={glyphSize} style={{ fill: `#${icon.hex}` }}>
                     <path d={icon.path} />
                 </svg>
             </div>
@@ -109,38 +105,22 @@ export function IntegrationBrandIcon({
     const mono = MONOGRAMS[brand];
     if (mono) {
         return (
-            <div
-                className={clsx(
-                    boxSize,
-                    'border border-border bg-main flex items-center justify-center shrink-0',
-                    className
-                )}
-                aria-hidden="true"
-            >
+            <div className={tileClasses} aria-hidden="true">
                 <span
                     className={clsx(
                         'font-extrabold leading-none tracking-tight select-none',
                         size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-[18px]'
                     )}
-                    style={{ color: brand === 'deel' ? undefined : mono.color }}
+                    style={{ color: mono.color }}
                 >
-                    <span className={brand === 'deel' ? 'text-[#15357A] dark:text-blue-400' : undefined}>
-                        {mono.letter}
-                    </span>
+                    {mono.letter}
                 </span>
             </div>
         );
     }
 
     return (
-        <div
-            className={clsx(
-                boxSize,
-                'border border-border bg-main flex items-center justify-center shrink-0 text-text-muted text-xs font-bold',
-                className
-            )}
-            aria-hidden="true"
-        >
+        <div className={clsx(tileClasses, 'text-slate-700 text-xs font-bold')} aria-hidden="true">
             {brand.slice(0, 2).toUpperCase()}
         </div>
     );

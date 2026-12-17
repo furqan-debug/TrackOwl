@@ -468,6 +468,15 @@ function StatusIndicator({
     );
 }
 
+const PRIMARY_BTN =
+    'bg-[#001B4D] hover:bg-[#002766] text-white dark:bg-[#FFD700] dark:hover:bg-[#FDE047] dark:text-[#001B4D]';
+const SECONDARY_BTN =
+    'border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:bg-slate-50 dark:hover:bg-white/[0.12] text-slate-900 dark:text-slate-100';
+const CARD_SURFACE =
+    'rounded-2xl border border-slate-200/90 dark:border-white/12 bg-surface hover:border-slate-300 dark:hover:border-white/25 transition-colors';
+const INPUT_BASE =
+    'rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-[#001B4D] dark:focus:border-[#FFD700] focus:outline-none transition-colors';
+
 export function Integrations() {
     const { profile, organization } = useAuth();
     const orgId = profile?.organization_id ?? organization?.id ?? '';
@@ -958,7 +967,10 @@ export function Integrations() {
                     <button
                         type="button"
                         onClick={() => openConfigModal('webhook')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-hover text-[13px] font-semibold text-text-main transition-colors cursor-pointer"
+                        className={clsx(
+                            'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer',
+                            SECONDARY_BTN
+                        )}
                     >
                         <Plus className="w-3.5 h-3.5" />
                         Add Webhook
@@ -986,7 +998,7 @@ export function Integrations() {
 
                     {/* ACTIVE CONNECTIONS STRIP (Only visible when org has configured integrations) */}
                     {integrations.length > 0 && !query && activeTab === 'all' && (
-                        <section className="rounded-2xl border border-border bg-surface p-5 space-y-3.5">
+                        <section className="rounded-2xl border border-slate-200/90 dark:border-white/12 bg-surface p-5 space-y-3.5">
                             <div className="flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-2.5">
                                     <h2 className="text-[14px] font-semibold text-text-main">
@@ -1050,7 +1062,10 @@ export function Integrations() {
                                                                 conn.display_name
                                                             )
                                                         }
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#001B4D] hover:bg-[#002766] dark:bg-accent dark:text-slate-950 text-white text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer"
+                                                        className={clsx(
+                                                            'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer',
+                                                            PRIMARY_BTN
+                                                        )}
                                                     >
                                                         {isSyncing ? (
                                                             <Loader2 className="w-3 h-3 animate-spin" />
@@ -1073,7 +1088,10 @@ export function Integrations() {
                                                                   conn
                                                               )
                                                     }
-                                                    className="px-3 py-1.5 rounded-lg border border-border bg-main hover:bg-surface-hover text-xs font-semibold text-text-main transition-colors cursor-pointer"
+                                                    className={clsx(
+                                                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
+                                                        SECONDARY_BTN
+                                                    )}
                                                 >
                                                     Configure
                                                 </button>
@@ -1104,7 +1122,7 @@ export function Integrations() {
                                     className={clsx(
                                         'shrink-0 px-3.5 py-1.5 rounded-lg text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap',
                                         activeTab === tab.id
-                                            ? 'bg-[#001B4D] text-white dark:bg-accent dark:text-slate-950 font-semibold'
+                                            ? clsx(PRIMARY_BTN, 'font-semibold')
                                             : 'text-text-muted hover:text-text-main hover:bg-surface-hover'
                                     )}
                                 >
@@ -1121,7 +1139,7 @@ export function Integrations() {
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Search integrations..."
                                 aria-label="Search integrations"
-                                className="w-full rounded-lg border border-border bg-surface pl-9 pr-8 py-1.5 text-[13.5px] text-text-main placeholder:text-text-muted focus:border-primary focus:outline-none transition-colors"
+                                className={clsx('w-full pl-9 pr-8 py-1.5 text-[13.5px]', INPUT_BASE)}
                             />
                             {searchQuery && (
                                 <button
@@ -1215,7 +1233,7 @@ export function Integrations() {
                                     return (
                                         <div
                                             key={item.provider}
-                                            className="rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-4 hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
+                                            className={clsx(CARD_SURFACE, 'p-5 flex flex-col justify-between gap-4')}
                                         >
                                             <div className="space-y-3">
                                                 <div className="flex items-start justify-between gap-3">
@@ -1253,9 +1271,7 @@ export function Integrations() {
                                                     onClick={() => openConfigModal(item.provider, existing)}
                                                     className={clsx(
                                                         'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
-                                                        existing
-                                                            ? 'border border-border bg-main hover:bg-surface-hover text-text-main'
-                                                            : 'bg-[#001B4D] hover:bg-[#002766] text-white dark:bg-accent dark:text-slate-950'
+                                                        existing ? SECONDARY_BTN : PRIMARY_BTN
                                                     )}
                                                 >
                                                     {existing ? 'Configure' : 'Connect'}
@@ -1297,7 +1313,7 @@ export function Integrations() {
                                     return (
                                         <div
                                             key={item.provider}
-                                            className="rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-4 hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
+                                            className={clsx(CARD_SURFACE, 'p-5 flex flex-col justify-between gap-4')}
                                         >
                                             <div className="space-y-3">
                                                 <div className="flex items-start justify-between gap-3">
@@ -1338,7 +1354,10 @@ export function Integrations() {
                                                             onClick={() =>
                                                                 handleRunPmSync(existing.id, item.name)
                                                             }
-                                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#001B4D] hover:bg-[#002766] text-white dark:bg-accent dark:text-slate-950 text-xs font-semibold disabled:opacity-60 transition-colors cursor-pointer"
+                                                            className={clsx(
+                                                                'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-60 transition-colors cursor-pointer',
+                                                                PRIMARY_BTN
+                                                            )}
                                                         >
                                                             {isSyncing ? (
                                                                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -1353,9 +1372,7 @@ export function Integrations() {
                                                         onClick={() => openPmModal(item.provider, existing)}
                                                         className={clsx(
                                                             'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
-                                                            existing
-                                                                ? 'border border-border bg-main hover:bg-surface-hover text-text-main'
-                                                                : 'bg-[#001B4D] hover:bg-[#002766] text-white dark:bg-accent dark:text-slate-950'
+                                                            existing ? SECONDARY_BTN : PRIMARY_BTN
                                                         )}
                                                     >
                                                         {existing ? 'Configure' : 'Connect'}
@@ -1407,7 +1424,10 @@ export function Integrations() {
                                     <button
                                         type="button"
                                         onClick={() => openConfigModal('webhook')}
-                                        className="px-4 py-2 rounded-lg bg-[#001B4D] hover:bg-[#002766] text-white dark:bg-accent dark:text-slate-950 text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                                        className={clsx(
+                                            'px-4 py-2 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer',
+                                            PRIMARY_BTN
+                                        )}
                                     >
                                         Add Webhook
                                     </button>
@@ -1456,7 +1476,10 @@ export function Integrations() {
                                                 <button
                                                     type="button"
                                                     onClick={() => openConfigModal('webhook', hook)}
-                                                    className="px-3.5 py-1.5 rounded-lg border border-border bg-main hover:bg-surface-hover text-xs font-semibold text-text-main transition-colors cursor-pointer"
+                                                    className={clsx(
+                                                        'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
+                                                        SECONDARY_BTN
+                                                    )}
                                                 >
                                                     Configure
                                                 </button>
@@ -1482,7 +1505,7 @@ export function Integrations() {
                                 </div>
 
                                 {/* Compact Pay-Period Selector Bar */}
-                                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-1.5">
+                                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/12 bg-surface p-1.5">
                                     <div className="flex items-center gap-1">
                                         {(
                                             [
@@ -1499,7 +1522,7 @@ export function Integrations() {
                                                 className={clsx(
                                                     'px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
                                                     activeDatePreset === p.id
-                                                        ? 'bg-[#001B4D] text-white dark:bg-accent dark:text-slate-950 font-semibold'
+                                                        ? clsx(PRIMARY_BTN, 'font-semibold')
                                                         : 'text-text-muted hover:text-text-main hover:bg-surface-hover'
                                                 )}
                                             >
@@ -1517,7 +1540,10 @@ export function Integrations() {
                                                 setActiveDatePreset('custom');
                                             }}
                                             aria-label="Export start date"
-                                            className="rounded-md border border-border bg-main px-2 py-1 text-xs text-text-main tabular-nums focus:outline-none focus:border-primary"
+                                            className={clsx(
+                                                'px-2 py-1 text-xs tabular-nums dark:[color-scheme:dark]',
+                                                INPUT_BASE
+                                            )}
                                         />
                                         <span className="text-text-muted">to</span>
                                         <input
@@ -1528,7 +1554,10 @@ export function Integrations() {
                                                 setActiveDatePreset('custom');
                                             }}
                                             aria-label="Export end date"
-                                            className="rounded-md border border-border bg-main px-2 py-1 text-xs text-text-main tabular-nums focus:outline-none focus:border-primary"
+                                            className={clsx(
+                                                'px-2 py-1 text-xs tabular-nums dark:[color-scheme:dark]',
+                                                INPUT_BASE
+                                            )}
                                         />
                                     </div>
                                 </div>
@@ -1556,7 +1585,7 @@ export function Integrations() {
                                 {filteredPayroll.map((preset) => (
                                     <div
                                         key={preset.id}
-                                        className="rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-4 hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
+                                        className={clsx(CARD_SURFACE, 'p-5 flex flex-col justify-between gap-4')}
                                     >
                                         <div className="space-y-3">
                                             <div className="flex items-start justify-between gap-3">
@@ -1582,7 +1611,10 @@ export function Integrations() {
                                                 type="button"
                                                 disabled={exportingKey === preset.id}
                                                 onClick={() => handlePayrollExport(preset.id, preset.name)}
-                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-main hover:bg-surface-hover text-xs font-semibold text-text-main transition-colors disabled:opacity-60 cursor-pointer"
+                                                className={clsx(
+                                                    'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer',
+                                                    SECONDARY_BTN
+                                                )}
                                             >
                                                 {exportingKey === preset.id ? (
                                                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1596,7 +1628,7 @@ export function Integrations() {
                                 ))}
 
                                 {showCalendarCard && (
-                                    <div className="rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-4 hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
+                                    <div className={clsx(CARD_SURFACE, 'p-5 flex flex-col justify-between gap-4')}>
                                         <div className="space-y-3">
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <IntegrationBrandIcon brand="ical" />
@@ -1619,7 +1651,10 @@ export function Integrations() {
                                                 type="button"
                                                 disabled={exportingKey === 'ical'}
                                                 onClick={handleCalendarExport}
-                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-main hover:bg-surface-hover text-xs font-semibold text-text-main transition-colors disabled:opacity-60 cursor-pointer"
+                                                className={clsx(
+                                                    'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer',
+                                                    SECONDARY_BTN
+                                                )}
                                             >
                                                 {exportingKey === 'ical' ? (
                                                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1680,7 +1715,10 @@ export function Integrations() {
                                 type="submit"
                                 form="webhook-integration-form"
                                 disabled={saving || testing}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#001B4D] hover:bg-[#002766] text-white dark:bg-accent dark:text-slate-950 text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
+                                className={clsx(
+                                    'inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer',
+                                    PRIMARY_BTN
+                                )}
                             >
                                 {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                                 Save Configuration
@@ -1980,7 +2018,10 @@ export function Integrations() {
                                 type="submit"
                                 form="pm-sync-integration-form"
                                 disabled={pmSaving || pmSyncingId === pmEditingId}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#001B4D] hover:bg-[#002766] text-white dark:bg-accent dark:text-slate-950 text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
+                                className={clsx(
+                                    'inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer',
+                                    PRIMARY_BTN
+                                )}
                             >
                                 {pmSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                                 Save &amp; Verify
