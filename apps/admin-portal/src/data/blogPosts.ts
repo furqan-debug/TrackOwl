@@ -8,7 +8,8 @@ export type BlogCategory =
     | 'Timesheets & Payroll'
     | 'Activity Tracking'
     | 'Workforce Management'
-    | 'Comparisons';
+    | 'Comparisons'
+    | 'Integrations';
 
 export interface BlogListItem {
     title?: string;
@@ -131,6 +132,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     'Activity Tracking',
     'Workforce Management',
     'Comparisons',
+    'Integrations',
 ];
 
 export function getBlogPostBySlug(slug: string | undefined): BlogPost | undefined {

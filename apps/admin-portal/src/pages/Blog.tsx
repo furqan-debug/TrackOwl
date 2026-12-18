@@ -255,13 +255,13 @@ export function Blog() {
                     <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-0 xl:gap-5">
                         <nav
                             aria-label="Article topics"
-                            className="flex items-center gap-x-4 xl:gap-x-3.5 overflow-x-auto no-scrollbar border-b border-slate-200 xl:border-b-0 -mb-px min-w-0"
+                            className="flex items-center gap-x-4 xl:gap-x-3 xl:flex-wrap overflow-x-auto xl:overflow-visible no-scrollbar border-b border-slate-200 xl:border-b-0 -mb-px min-w-0"
                         >
                             <button
                                 type="button"
                                 onClick={() => setSelectedCategory('All')}
                                 className={twMerge(
-                                    'shrink-0 py-3.5 text-[13px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
+                                    'shrink-0 py-3.5 text-[12.5px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
                                     selectedCategory === 'All'
                                         ? 'border-[#001338] text-[#001338] font-semibold'
                                         : 'border-transparent text-slate-500 hover:text-[#001338]'
@@ -277,7 +277,7 @@ export function Blog() {
                                         type="button"
                                         onClick={() => setSelectedCategory(category)}
                                         className={twMerge(
-                                            'shrink-0 py-3.5 text-[13px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
+                                            'shrink-0 py-3.5 text-[12.5px] font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
                                             isActive
                                                 ? 'border-[#001338] text-[#001338] font-semibold'
                                                 : 'border-transparent text-slate-500 hover:text-[#001338]'
