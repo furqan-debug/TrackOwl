@@ -515,6 +515,7 @@ export function Integrations() {
     const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
     const [copiedSecret, setCopiedSecret] = useState(false);
     const [deliveryLogs, setDeliveryLogs] = useState<IntegrationDeliveryLog[]>([]);
+    const [sampleEventType, setSampleEventType] = useState<'test.ping' | IntegrationEventType>('test.ping');
 
     // Project Sync modal & quick-sync state
     const [pmModalOpen, setPmModalOpen] = useState(false);
@@ -522,6 +523,7 @@ export function Integrations() {
     const [pmEditingId, setPmEditingId] = useState<string | undefined>(undefined);
     const [pmConfig, setPmConfig] = useState<Record<string, string>>({});
     const [pmSecrets, setPmSecrets] = useState<Record<string, string>>({});
+    const [pmEnabled, setPmEnabled] = useState(true);
     const [pmSaving, setPmSaving] = useState(false);
     const [pmSyncingId, setPmSyncingId] = useState<string | null>(null);
     const [pmError, setPmError] = useState<string | null>(null);
@@ -610,6 +612,7 @@ export function Integrations() {
         setPmEditingId(existing?.id);
         setPmConfig(cfg);
         setPmSecrets({});
+        setPmEnabled(existing ? existing.enabled : true);
         setPmError(null);
         setPmFeedback(null);
         setPmLogs([]);
@@ -682,7 +685,11 @@ export function Integrations() {
         setModalError(null);
         setTestResult(null);
         try {
-            const res = await integrationsService.sendTestWebhook(orgId, editingId);
+            const res = await integrationsService.sendTestWebhook(
+                orgId,
+                editingId,
+                sampleEventType
+            );
             setTestResult({
                 success: res.success,
                 message: res.success
@@ -735,6 +742,7 @@ export function Integrations() {
                 provider: pmProvider,
                 config: pmConfig,
                 secrets: pmSecrets,
+                enabled: pmEnabled,
             });
             setPmEditingId(res.integrationId);
             setPmSecrets({});
@@ -1695,21 +1703,41 @@ export function Integrations() {
                                 </button>
                             )}
                         </div>
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                             {editingId && (
-                                <button
-                                    type="button"
-                                    onClick={handleSendTest}
-                                    disabled={testing || saving}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-hover text-sm font-medium text-text-main transition-colors disabled:opacity-60 cursor-pointer"
-                                >
-                                    {testing ? (
-                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                    ) : (
-                                        <Send className="w-3.5 h-3.5" />
-                                    )}
-                                    Send Test
-                                </button>
+                                <div className="flex items-center gap-1.5">
+                                    <select
+                                        value={sampleEventType}
+                                        onChange={(e) =>
+                                            setSampleEventType(
+                                                e.target.value as 'test.ping' | IntegrationEventType
+                                            )
+                                        }
+                                        aria-label="Sample event to test"
+                                        className={clsx('px-2.5 py-2 text-xs font-medium', INPUT_BASE)}
+                                    >
+                                        <option value="test.ping">Test ping</option>
+                                        <option value="owl_lens.flagged">Owl Lens alert</option>
+                                        <option value="shift.not_started">Missed shift</option>
+                                        <option value="timesheet.summary">Daily summary</option>
+                                    </select>
+                                    <button
+                                        type="button"
+                                        onClick={handleSendTest}
+                                        disabled={testing || saving}
+                                        className={clsx(
+                                            'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer',
+                                            SECONDARY_BTN
+                                        )}
+                                    >
+                                        {testing ? (
+                                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                        ) : (
+                                            <Send className="w-3.5 h-3.5" />
+                                        )}
+                                        Send Test
+                                    </button>
+                                </div>
                             )}
                             <button
                                 type="submit"
@@ -2142,6 +2170,30 @@ export function Integrations() {
                             />
                         </div>
                     ))}
+
+                    {/* Active Sync Toggle */}
+                    <div className="flex items-center justify-between rounded-xl border border-slate-200/90 dark:border-white/12 bg-main px-3.5 py-2.5">
+                        <span className="text-xs font-medium text-text-main">
+                            Active sync
+                        </span>
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={pmEnabled}
+                            onClick={() => setPmEnabled((v) => !v)}
+                            className={clsx(
+                                'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer',
+                                pmEnabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
+                            )}
+                        >
+                            <span
+                                className={clsx(
+                                    'inline-block h-3.5 w-3.5 rounded-full bg-white transition-transform',
+                                    pmEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                                )}
+                            />
+                        </button>
+                    </div>
 
                     <p className="text-[11px] text-text-muted leading-relaxed">
                         API tokens are stored write-only on the server and never returned to the browser. Re-syncing refreshes titles and marks closed items Done without creating duplicates.

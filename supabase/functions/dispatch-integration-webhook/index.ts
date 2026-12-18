@@ -110,6 +110,7 @@ function formatProviderBody(provider: string, orgName: string, ev: WebhookEventP
       attachments: [
         {
           contentType: "application/vnd.microsoft.card.adaptive",
+          contentUrl: null,
           content: {
             $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
             type: "AdaptiveCard",
@@ -169,7 +170,6 @@ function formatProviderBody(provider: string, orgName: string, ev: WebhookEventP
 
   if (provider === "google_chat") {
     return {
-      text: `*${ev.title}*\n${ev.summary}\n${fields.map((f) => `• *${f.label}:* ${f.value}`).join("\n")}\n${portalUrl}`,
       cardsV2: [
         {
           cardId: `trackowl-${Date.now()}`,
@@ -221,6 +221,63 @@ function formatProviderBody(provider: string, orgName: string, ev: WebhookEventP
   };
 }
 
+function buildSamplePayload(
+  sampleType: WebhookEventPayload["event_type"],
+  orgName: string
+): WebhookEventPayload {
+  if (sampleType === "owl_lens.flagged") {
+    return {
+      event_type: "owl_lens.flagged",
+      title: "Owl Lens Alert: Unusual Typing Speed",
+      summary: `Sample alert for ${orgName}: A tracked session averaged 5.2× the 350 keys/min limit for 42 min with 18 clicks.`,
+      severity: "critical",
+      url: "https://www.trackowl.io/dashboard/owl-lens",
+      fields: [
+        { label: "Workspace", value: orgName },
+        { label: "Severity", value: "Critical" },
+        { label: "Rule", value: "Company typing limit (350 keys/min)" },
+      ],
+    };
+  }
+  if (sampleType === "shift.not_started") {
+    return {
+      event_type: "shift.not_started",
+      title: "Workday Not Started",
+      summary: `Sample alert for ${orgName}: 2 scheduled team members have not started tracking 30 minutes past shift start.`,
+      severity: "warning",
+      url: "https://www.trackowl.io/dashboard/owl-lens",
+      fields: [
+        { label: "Workspace", value: orgName },
+        { label: "Category", value: "Shift adherence" },
+      ],
+    };
+  }
+  if (sampleType === "timesheet.summary") {
+    return {
+      event_type: "timesheet.summary",
+      title: "Daily Timesheet Summary",
+      summary: `Sample rollup for ${orgName}: 14 active members tracked 108h 40m across 9 projects today.`,
+      severity: "info",
+      url: "https://www.trackowl.io/dashboard/timesheets",
+      fields: [
+        { label: "Active members", value: "14" },
+        { label: "Total tracked", value: "108h 40m" },
+      ],
+    };
+  }
+  return {
+    event_type: "test.ping",
+    title: "TrackOwl Connection Verified",
+    summary: `Test notification from ${orgName}. Your integration is live and ready to receive TrackOwl alerts.`,
+    severity: "info",
+    url: "https://www.trackowl.io/dashboard/settings/integrations",
+    fields: [
+      { label: "Workspace", value: orgName },
+      { label: "Status", value: "Connected" },
+    ],
+  };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -230,6 +287,144 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    const body = await req.json().catch(() => ({}));
+    const {
+      action = "test",
+      organizationId,
+      integrationId,
+      event,
+      sampleEventType = "test.ping",
+    } = body as {
+      action?: "test" | "event" | "process_outbox";
+      organizationId?: string;
+      integrationId?: string;
+      event?: WebhookEventPayload;
+      sampleEventType?: WebhookEventPayload["event_type"];
+    };
+
+    // Internal scheduled outbox processor (invoked by pg_cron via pg_net)
+    if (action === "process_outbox") {
+      const providedKey = req.headers.get("X-TrackOwl-Internal-Key") || "";
+      const { data: cfgRow } = await supabase
+        .from("integration_internal_config")
+        .select("cron_secret")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (!cfgRow?.cron_secret || providedKey !== cfgRow.cron_secret) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const { data: pending } = await supabase
+        .from("integration_event_outbox")
+        .select("*")
+        .is("processed_at", null)
+        .lt("attempts", 3)
+        .order("created_at", { ascending: true })
+        .limit(25);
+
+      let processed = 0;
+      for (const row of pending || []) {
+        const { data: org } = await supabase
+          .from("organizations")
+          .select("id, name, plan_type, subscription_status")
+          .eq("id", row.organization_id)
+          .maybeSingle();
+
+        const isPremium =
+          org &&
+          (org.subscription_status === "Trial" ||
+            (org.plan_type === "Premium" && org.subscription_status === "Active"));
+
+        if (!isPremium) {
+          await supabase
+            .from("integration_event_outbox")
+            .update({ processed_at: new Date().toISOString(), last_error: "Skipped: non-premium" })
+            .eq("id", row.id);
+          continue;
+        }
+
+        const { data: targets } = await supabase
+          .from("org_integrations")
+          .select("*")
+          .eq("organization_id", row.organization_id)
+          .eq("enabled", true)
+          .in("provider", ["slack", "ms_teams", "discord", "google_chat", "webhook"]);
+
+        const evPayload = row.payload as WebhookEventPayload;
+        let anyError: string | null = null;
+
+        for (const item of targets || []) {
+          const cfg = (item.config || {}) as Record<string, unknown>;
+          const subscribed = Array.isArray(cfg.events) ? (cfg.events as string[]) : [];
+          if (subscribed.length > 0 && !subscribed.includes(evPayload.event_type)) continue;
+
+          const rawUrl = String(cfg.webhook_url || "").trim();
+          let statusCode: number | null = null;
+          let success = false;
+          let excerpt = "";
+
+          try {
+            const safeUrl = validateWebhookUrl(rawUrl);
+            const bodyStr = JSON.stringify(formatProviderBody(item.provider, org.name, evPayload));
+            const headers: Record<string, string> = {
+              "Content-Type": "application/json",
+              "User-Agent": "TrackOwl-Webhooks/1.0",
+              "X-TrackOwl-Event": evPayload.event_type,
+              "X-TrackOwl-Timestamp": new Date().toISOString(),
+            };
+            if (item.provider === "webhook" && typeof cfg.signing_secret === "string" && cfg.signing_secret) {
+              headers["X-TrackOwl-Signature"] = `sha256=${await signHmacSha256(cfg.signing_secret, bodyStr)}`;
+            }
+            const resp = await fetch(safeUrl, { method: "POST", headers, body: bodyStr });
+            statusCode = resp.status;
+            success = resp.ok;
+            excerpt = (await resp.text()).slice(0, 300);
+          } catch (err) {
+            success = false;
+            excerpt = err instanceof Error ? err.message : "Delivery error";
+          }
+
+          if (!success) anyError = excerpt || `HTTP ${statusCode}`;
+
+          await supabase.from("integration_delivery_logs").insert({
+            organization_id: row.organization_id,
+            integration_id: item.id,
+            event_type: evPayload.event_type,
+            status_code: statusCode,
+            success,
+            response_excerpt: excerpt,
+          });
+          await supabase
+            .from("org_integrations")
+            .update({
+              last_synced_at: new Date().toISOString(),
+              last_status: success ? "ok" : "error",
+              last_error: success ? null : excerpt || `HTTP ${statusCode}`,
+            })
+            .eq("id", item.id);
+        }
+
+        await supabase
+          .from("integration_event_outbox")
+          .update({
+            processed_at: new Date().toISOString(),
+            attempts: (row.attempts || 0) + 1,
+            last_error: anyError,
+          })
+          .eq("id", row.id);
+        processed++;
+      }
+
+      return new Response(JSON.stringify({ ok: true, processed }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
@@ -247,19 +442,6 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    const body = await req.json();
-    const {
-      action = "test",
-      organizationId,
-      integrationId,
-      event,
-    } = body as {
-      action?: "test" | "event";
-      organizationId?: string;
-      integrationId?: string;
-      event?: WebhookEventPayload;
-    };
 
     if (!organizationId) {
       return new Response(JSON.stringify({ error: "organizationId is required" }), {
@@ -328,17 +510,7 @@ serve(async (req) => {
 
     const payload: WebhookEventPayload =
       action === "test"
-        ? {
-            event_type: "test.ping",
-            title: "TrackOwl Connection Verified",
-            summary: `Test notification from ${org.name}. Your integration is live and ready to receive TrackOwl alerts.`,
-            severity: "info",
-            url: "https://www.trackowl.io/dashboard/settings/integrations",
-            fields: [
-              { label: "Workspace", value: org.name },
-              { label: "Status", value: "Connected" },
-            ],
-          }
+        ? buildSamplePayload(sampleEventType, org.name)
         : event || {
             event_type: "owl_lens.flagged",
             title: "TrackOwl Alert",

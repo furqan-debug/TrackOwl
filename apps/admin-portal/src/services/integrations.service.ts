@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from '../lib/supabase';
 import type { CalendarSessionEvent, PayrollExportRow } from '../lib/exportPresets';
 
 export type WebhookProvider = 'slack' | 'ms_teams' | 'discord' | 'google_chat' | 'webhook';
@@ -179,36 +179,36 @@ export const integrationsService = {
 
     async sendTestWebhook(
         organizationId: string,
-        integrationId: string
+        integrationId: string,
+        sampleEventType: 'test.ping' | IntegrationEventType = 'test.ping'
     ): Promise<{ success: boolean; statusCode: number | null; error?: string }> {
         const { data: sessionData } = await supabase.auth.getSession();
         const token = sessionData.session?.access_token;
         if (!token) throw new Error('You must be signed in to test integrations.');
 
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-        const resp = await fetch(`${supabaseUrl}/functions/v1/dispatch-integration-webhook`, {
+        const resp = await fetch(`${SUPABASE_URL}/functions/v1/dispatch-integration-webhook`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
-                apikey: anonKey,
+                apikey: SUPABASE_ANON_KEY,
             },
             body: JSON.stringify({
                 action: 'test',
                 organizationId,
                 integrationId,
+                sampleEventType,
             }),
         });
 
-        const json = (await resp.json()) as {
+        const json = (await resp.json().catch(() => ({}))) as {
             error?: string;
+            message?: string;
             results?: Array<{ success: boolean; statusCode: number | null; error?: string }>;
         };
 
         if (!resp.ok) {
-            throw new Error(json.error || `Edge Function returned HTTP ${resp.status}`);
+            throw new Error(json.error || json.message || `Edge Function returned HTTP ${resp.status}`);
         }
 
         const first = json.results?.[0];
@@ -223,20 +223,18 @@ export const integrationsService = {
         provider: ProjectSyncProvider;
         config: Record<string, string>;
         secrets: Record<string, string>;
+        enabled?: boolean;
     }): Promise<{ integrationId: string; accountLabel: string }> {
         const { data: sessionData } = await supabase.auth.getSession();
         const token = sessionData.session?.access_token;
         if (!token) throw new Error('You must be signed in to connect integrations.');
 
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-        const resp = await fetch(`${supabaseUrl}/functions/v1/sync-project-integration`, {
+        const resp = await fetch(`${SUPABASE_URL}/functions/v1/sync-project-integration`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
-                apikey: anonKey,
+                apikey: SUPABASE_ANON_KEY,
             },
             body: JSON.stringify({
                 action: 'connect',
@@ -244,18 +242,20 @@ export const integrationsService = {
                 provider: params.provider,
                 config: params.config,
                 secrets: params.secrets,
+                ...(typeof params.enabled === 'boolean' ? { enabled: params.enabled } : {}),
             }),
         });
 
-        const json = (await resp.json()) as {
+        const json = (await resp.json().catch(() => ({}))) as {
             ok?: boolean;
             integrationId?: string;
             accountLabel?: string;
             error?: string;
+            message?: string;
         };
 
         if (!resp.ok || !json.integrationId) {
-            throw new Error(json.error || `Edge Function returned HTTP ${resp.status}`);
+            throw new Error(json.error || json.message || `Edge Function returned HTTP ${resp.status}`);
         }
 
         return {
@@ -272,15 +272,12 @@ export const integrationsService = {
         const token = sessionData.session?.access_token;
         if (!token) throw new Error('You must be signed in to sync integrations.');
 
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-        const resp = await fetch(`${supabaseUrl}/functions/v1/sync-project-integration`, {
+        const resp = await fetch(`${SUPABASE_URL}/functions/v1/sync-project-integration`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
-                apikey: anonKey,
+                apikey: SUPABASE_ANON_KEY,
             },
             body: JSON.stringify({
                 action: 'sync',
@@ -289,10 +286,13 @@ export const integrationsService = {
             }),
         });
 
-        const json = (await resp.json()) as Partial<ProjectSyncResult> & { error?: string };
+        const json = (await resp.json().catch(() => ({}))) as Partial<ProjectSyncResult> & {
+            error?: string;
+            message?: string;
+        };
 
         if (!resp.ok || !json.ok) {
-            throw new Error(json.error || `Sync failed with HTTP ${resp.status}`);
+            throw new Error(json.error || json.message || `Sync failed with HTTP ${resp.status}`);
         }
 
         return {
@@ -312,7 +312,12 @@ export const integrationsService = {
         startDate: string,
         endDate: string
     ): Promise<PayrollExportRow[]> {
-        const [membersRes, projectsRes, sessionsRes] = await Promise.all([
+        const [orgRes, membersRes, projectsRes, sessionsRes] = await Promise.all([
+            supabase
+                .from('organizations')
+                .select('settings')
+                .eq('id', organizationId)
+                .maybeSingle(),
             supabase
                 .from('members')
                 .select('id, auth_user_id, full_name, email')
@@ -335,6 +340,21 @@ export const integrationsService = {
         if (projectsRes.error) throw projectsRes.error;
         if (sessionsRes.error) throw sessionsRes.error;
 
+        const orgTz =
+            (orgRes.data?.settings as { orgTimezone?: string } | null)?.orgTimezone || 'UTC';
+        const formatWorkDate = (iso: string): string => {
+            try {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: orgTz,
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                }).format(new Date(iso));
+            } catch {
+                return iso.slice(0, 10);
+            }
+        };
+
         const memberByUserId = new Map<string, { name: string; email: string }>();
         for (const m of membersRes.data || []) {
             const info = { name: m.full_name || m.email || 'Unknown', email: m.email || '' };
@@ -347,14 +367,14 @@ export const integrationsService = {
             projectById.set(p.id, p.name);
         }
 
-        // Group sessions by (member, project, date)
+        // Group sessions by (member, project, workspace-timezone workDate)
         const grouped = new Map<string, PayrollExportRow>();
         for (const s of sessionsRes.data || []) {
             if (!s.started_at || !s.ended_at) continue;
             const ms = new Date(s.ended_at).getTime() - new Date(s.started_at).getTime();
             if (ms <= 0) continue;
             const hours = ms / (1000 * 60 * 60);
-            const workDate = s.started_at.slice(0, 10);
+            const workDate = formatWorkDate(s.started_at);
             const member = memberByUserId.get(s.user_id) || { name: 'Unknown Member', email: '' };
             const projectName = s.project_id ? projectById.get(s.project_id) || 'General' : 'General';
             const key = `${member.email || member.name}::${projectName}::${workDate}`;

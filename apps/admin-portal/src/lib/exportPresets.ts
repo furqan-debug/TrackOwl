@@ -4,7 +4,7 @@ export interface PayrollExportRow {
     memberName: string;
     memberEmail: string;
     projectName: string;
-    workDate: string; // YYYY-MM-DD
+    workDate: string; // YYYY-MM-DD in workspace timezone
     hours: number;
     regularHours: number;
     overtimeHours: number;
@@ -38,16 +38,25 @@ function triggerFileDownload(filename: string, content: string, mimeType: string
     URL.revokeObjectURL(url);
 }
 
-/** Aggregate daily rows into per-member totals for payroll systems that expect period rows. */
-function aggregateByMember(rows: PayrollExportRow[]) {
+/** ISO week key (YYYY-Www) so 40h overtime is computed per calendar week, not per entire multi-week range. */
+export function getIsoWeekKey(workDate: string): string {
+    const [y, m, d] = workDate.split('-').map(Number);
+    const dt = new Date(Date.UTC(y || 1970, (m || 1) - 1, d || 1));
+    const dayNum = dt.getUTCDay() || 7; // Mon=1 .. Sun=7
+    dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil(((dt.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+    return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+/** Aggregate daily rows into per-member totals with accurate per-week 40h overtime math. */
+export function aggregateByMember(rows: PayrollExportRow[], weeklyRegularCap = 40) {
     const map = new Map<
         string,
         {
             memberName: string;
             memberEmail: string;
-            totalHours: number;
-            regularHours: number;
-            overtimeHours: number;
+            hoursByWeek: Map<string, number>;
             projects: Set<string>;
         }
     >();
@@ -57,34 +66,45 @@ function aggregateByMember(rows: PayrollExportRow[]) {
         const existing = map.get(key) ?? {
             memberName: row.memberName,
             memberEmail: row.memberEmail,
-            totalHours: 0,
-            regularHours: 0,
-            overtimeHours: 0,
+            hoursByWeek: new Map<string, number>(),
             projects: new Set<string>(),
         };
-        existing.totalHours += row.hours;
+        const wk = getIsoWeekKey(row.workDate);
+        existing.hoursByWeek.set(wk, (existing.hoursByWeek.get(wk) || 0) + row.hours);
         if (row.projectName) existing.projects.add(row.projectName);
         map.set(key, existing);
     }
 
     return Array.from(map.values()).map((entry) => {
-        const regularHours = Math.min(entry.totalHours, 40);
-        const overtimeHours = Math.max(0, entry.totalHours - 40);
-        return { ...entry, regularHours, overtimeHours };
+        let regularHours = 0;
+        let overtimeHours = 0;
+        let totalHours = 0;
+        for (const weekHours of entry.hoursByWeek.values()) {
+            totalHours += weekHours;
+            regularHours += Math.min(weekHours, weeklyRegularCap);
+            overtimeHours += Math.max(0, weekHours - weeklyRegularCap);
+        }
+        return {
+            memberName: entry.memberName,
+            memberEmail: entry.memberEmail,
+            totalHours,
+            regularHours,
+            overtimeHours,
+            projects: entry.projects,
+        };
     });
 }
 
-export function exportPayrollCsv(
+export function buildPayrollCsv(
     preset: PayrollPresetId,
     rows: PayrollExportRow[],
     startDate: string,
     endDate: string
-): number {
-    let lines: string[] = [];
+): { filename: string; content: string; rowCount: number } {
     const suffix = `${startDate}_to_${endDate}`;
 
     if (preset === 'quickbooks') {
-        lines.push('Employee,Email,Date,Customer/Project,Hours,Billable');
+        const lines = ['Employee,Email,Date,Customer/Project,Hours,Billable'];
         for (const r of rows) {
             lines.push(
                 [
@@ -97,12 +117,15 @@ export function exportPayrollCsv(
                 ].join(',')
             );
         }
-        triggerFileDownload(`trackowl-quickbooks-${suffix}.csv`, lines.join('\n'), 'text/csv;charset=utf-8;');
-        return rows.length;
+        return {
+            filename: `trackowl-quickbooks-${suffix}.csv`,
+            content: lines.join('\n'),
+            rowCount: rows.length,
+        };
     }
 
     if (preset === 'xero') {
-        lines.push('EmployeeName,Email,StartDate,EndDate,EarningsRate,NumberOfUnits');
+        const lines = ['EmployeeName,Email,StartDate,EndDate,EarningsRate,NumberOfUnits'];
         const agg = aggregateByMember(rows);
         for (const m of agg) {
             lines.push(
@@ -128,12 +151,17 @@ export function exportPayrollCsv(
                 );
             }
         }
-        triggerFileDownload(`trackowl-xero-payroll-${suffix}.csv`, lines.join('\n'), 'text/csv;charset=utf-8;');
-        return agg.length;
+        return {
+            filename: `trackowl-xero-payroll-${suffix}.csv`,
+            content: lines.join('\n'),
+            rowCount: agg.length,
+        };
     }
 
     if (preset === 'gusto') {
-        lines.push('first_name,last_name,email,regular_hours,overtime_hours,pay_period_start,pay_period_end');
+        const lines = [
+            'first_name,last_name,email,regular_hours,overtime_hours,pay_period_start,pay_period_end',
+        ];
         const agg = aggregateByMember(rows);
         for (const m of agg) {
             const parts = m.memberName.trim().split(/\s+/);
@@ -151,12 +179,17 @@ export function exportPayrollCsv(
                 ].join(',')
             );
         }
-        triggerFileDownload(`trackowl-gusto-payroll-${suffix}.csv`, lines.join('\n'), 'text/csv;charset=utf-8;');
-        return agg.length;
+        return {
+            filename: `trackowl-gusto-payroll-${suffix}.csv`,
+            content: lines.join('\n'),
+            rowCount: agg.length,
+        };
     }
 
     if (preset === 'adp') {
-        lines.push('Employee Name,Email,Period Start,Period End,Reg Hours,O/T Hours,Total Hours');
+        const lines = [
+            'Employee Name,Email,Period Start,Period End,Reg Hours,O/T Hours,Total Hours',
+        ];
         const agg = aggregateByMember(rows);
         for (const m of agg) {
             lines.push(
@@ -171,12 +204,15 @@ export function exportPayrollCsv(
                 ].join(',')
             );
         }
-        triggerFileDownload(`trackowl-adp-workforce-${suffix}.csv`, lines.join('\n'), 'text/csv;charset=utf-8;');
-        return agg.length;
+        return {
+            filename: `trackowl-adp-workforce-${suffix}.csv`,
+            content: lines.join('\n'),
+            rowCount: agg.length,
+        };
     }
 
     // Deel contractor / EOR hours import format
-    lines = ['Worker Name,Worker Email,Work Date,Project,Hours Worked,Description'];
+    const lines = ['Worker Name,Worker Email,Work Date,Project,Hours Worked,Description'];
     for (const r of rows) {
         lines.push(
             [
@@ -189,8 +225,22 @@ export function exportPayrollCsv(
             ].join(',')
         );
     }
-    triggerFileDownload(`trackowl-deel-${suffix}.csv`, lines.join('\n'), 'text/csv;charset=utf-8;');
-    return rows.length;
+    return {
+        filename: `trackowl-deel-${suffix}.csv`,
+        content: lines.join('\n'),
+        rowCount: rows.length,
+    };
+}
+
+export function exportPayrollCsv(
+    preset: PayrollPresetId,
+    rows: PayrollExportRow[],
+    startDate: string,
+    endDate: string
+): number {
+    const built = buildPayrollCsv(preset, rows, startDate, endDate);
+    triggerFileDownload(built.filename, built.content, 'text/csv;charset=utf-8;');
+    return built.rowCount;
 }
 
 function formatIcsUtc(iso: string): string {
@@ -205,12 +255,12 @@ function escapeIcsText(text: string): string {
     return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 }
 
-export function exportSessionsIcs(
+export function buildSessionsIcs(
     events: CalendarSessionEvent[],
     orgName: string,
     startDate: string,
     endDate: string
-): number {
+): { filename: string; content: string; eventCount: number } {
     const nowStamp = formatIcsUtc(new Date().toISOString());
     const lines = [
         'BEGIN:VCALENDAR',
@@ -234,10 +284,20 @@ export function exportSessionsIcs(
     }
 
     lines.push('END:VCALENDAR');
-    triggerFileDownload(
-        `trackowl-calendar-${startDate}_to_${endDate}.ics`,
-        lines.join('\r\n'),
-        'text/calendar;charset=utf-8;'
-    );
-    return events.length;
+    return {
+        filename: `trackowl-calendar-${startDate}_to_${endDate}.ics`,
+        content: lines.join('\r\n'),
+        eventCount: events.length,
+    };
+}
+
+export function exportSessionsIcs(
+    events: CalendarSessionEvent[],
+    orgName: string,
+    startDate: string,
+    endDate: string
+): number {
+    const built = buildSessionsIcs(events, orgName, startDate, endDate);
+    triggerFileDownload(built.filename, built.content, 'text/calendar;charset=utf-8;');
+    return built.eventCount;
 }

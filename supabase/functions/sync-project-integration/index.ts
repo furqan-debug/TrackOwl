@@ -183,7 +183,19 @@ const adapters: Record<Provider, {
       const tasks: ExtTask[] = [];
       for (const r of picked) {
         type Issue = { id: number; number: number; title: string; body: string | null; pull_request?: unknown; assignee: unknown; milestone: { due_on: string | null } | null };
-        const issues = await getJson<Issue[]>(`https://api.github.com/repos/${r.full_name}/issues?state=open&per_page=${MAX_TASKS_PER_PROJECT}`, { headers }, "GitHub");
+        let issues: Issue[] = [];
+        try {
+          // Search API excludes PRs server-side so PR-heavy repos still return real issues.
+          const q = encodeURIComponent(`repo:${r.full_name} is:issue is:open`);
+          const searchRes = await getJson<{ items: Issue[] }>(
+            `https://api.github.com/search/issues?q=${q}&per_page=${MAX_TASKS_PER_PROJECT}`,
+            { headers },
+            "GitHub",
+          );
+          issues = searchRes.items || [];
+        } catch {
+          issues = await getJson<Issue[]>(`https://api.github.com/repos/${r.full_name}/issues?state=open&per_page=${MAX_TASKS_PER_PROJECT}`, { headers }, "GitHub");
+        }
         for (const i of issues) {
           if (i.pull_request) continue;
           tasks.push({
@@ -363,6 +375,42 @@ const adapters: Record<Provider, {
       }
 
       const projectMap = new Map<string, ExtProject>();
+      // Discover active lists (including lists with 0 open tasks) via spaces first.
+      try {
+        const spacesRes = await getJson<{ spaces: Array<{ id: string }> }>(
+          `https://api.clickup.com/api/v2/team/${encodeURIComponent(teamId)}/space?archived=false`,
+          { headers },
+          "ClickUp",
+        );
+        for (const sp of (spacesRes.spaces || []).slice(0, 10)) {
+          if (projectMap.size >= MAX_PROJECTS) break;
+          const [foldersRes, folderlessRes] = await Promise.all([
+            getJson<{ folders: Array<{ lists?: Array<{ id: string; name: string }> }> }>(
+              `https://api.clickup.com/api/v2/space/${sp.id}/folder?archived=false`,
+              { headers },
+              "ClickUp",
+            ),
+            getJson<{ lists: Array<{ id: string; name: string }> }>(
+              `https://api.clickup.com/api/v2/space/${sp.id}/list?archived=false`,
+              { headers },
+              "ClickUp",
+            ),
+          ]);
+          const discovered = [
+            ...(folderlessRes.lists || []),
+            ...(foldersRes.folders || []).flatMap((f) => f.lists || []),
+          ];
+          for (const lst of discovered) {
+            if (projectMap.size >= MAX_PROJECTS) break;
+            if (!projectMap.has(lst.id)) {
+              projectMap.set(lst.id, { externalId: lst.id, name: lst.name, description: null });
+            }
+          }
+        }
+      } catch {
+        // Fallback to discovering lists from tasks below
+      }
+
       const perProject = new Map<string, number>();
       const tasks: ExtTask[] = [];
       for (const t of all) {
@@ -742,7 +790,7 @@ serve(async (req) => {
 
       const { data: existing } = await supabase
         .from("org_integrations")
-        .select("id, secrets")
+        .select("id, secrets, enabled")
         .eq("organization_id", organizationId)
         .eq("provider", provider)
         .maybeSingle();
@@ -754,12 +802,14 @@ serve(async (req) => {
       }
 
       const accountLabel = await adapters[provider].validate(secrets, config);
+      const nextEnabled =
+        typeof body.enabled === "boolean" ? body.enabled : (existing?.enabled ?? true);
       const row = {
         organization_id: organizationId,
         provider,
         category: "project_management",
         display_name: DISPLAY_NAMES[provider],
-        enabled: true,
+        enabled: nextEnabled,
         config: { ...config, account_label: accountLabel },
         secrets,
         last_status: "pending",
