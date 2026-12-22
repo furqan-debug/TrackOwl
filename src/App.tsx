@@ -1102,6 +1102,7 @@ export default function App() {
   const [updateProgress, setUpdateProgress] = useState(0);
   const [updateDismissed, setUpdateDismissed] = useState(false);
   const [isForcedUpdate, setIsForcedUpdate] = useState(false);
+  const [updateErrorMsg, setUpdateErrorMsg] = useState<string | null>(null);
   const memberSubscriptionRef = useRef<any>(null);
   const [lastSyncTime, setLastSyncTime] = useState<Date | null>(() => {
     const stored = localStorage.getItem('lastSyncTime');
@@ -3424,8 +3425,10 @@ ${note}` : heading
         setUpdateVersion(info.version);
         setIsForcedUpdate(true);
         setUpdateInstalling(true);
+        setUpdateErrorMsg(null);
         trackerAPI.installUpdate().catch((e) => {
           console.error('Auto update failed:', e);
+          setUpdateErrorMsg(typeof e === 'string' ? e : (e?.message || 'Update failed. Please retry or download manually.'));
           setUpdateInstalling(false);
         });
       }
@@ -3495,20 +3498,47 @@ ${note}` : heading
             {!updateInstalling ? (
               <div style={{ width: '100%', padding: '16px', background: 'rgba(127,29,29,0.4)', border: '1px solid rgba(239,68,68,0.2)', color: '#fca5a5', fontSize: '14px', borderRadius: '12px', fontWeight: '500' }}>
                 <p style={{ fontWeight: '700', margin: '0 0 4px 0' }}>Update Failed</p>
-                <button
-                  onClick={async () => {
-                    setUpdateInstalling(true);
-                    try {
-                      await trackerAPI.installUpdate();
-                    } catch (e) {
-                      console.error('Update retry failed:', e);
-                      setUpdateInstalling(false);
-                    }
-                  }}
-                  style={{ marginTop: '16px', padding: '10px 24px', background: '#dc2626', color: '#fff', border: 'none', fontSize: '12px', fontWeight: '700', borderRadius: '8px', cursor: 'pointer' }}
-                >
-                  Retry Update
-                </button>
+                {updateErrorMsg && (
+                  <p style={{ fontSize: '12px', color: '#fecaca', margin: '6px 0 0 0', wordBreak: 'break-word' }}>
+                    {updateErrorMsg}
+                  </p>
+                )}
+                <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '16px', flexWrap: 'wrap' }}>
+                  <button
+                    onClick={async () => {
+                      setUpdateInstalling(true);
+                      setUpdateErrorMsg(null);
+                      try {
+                        await trackerAPI.installUpdate();
+                      } catch (e: any) {
+                        console.error('Update retry failed:', e);
+                        setUpdateErrorMsg(typeof e === 'string' ? e : (e?.message || 'Update failed. Please retry or download manually.'));
+                        setUpdateInstalling(false);
+                      }
+                    }}
+                    style={{ padding: '10px 20px', background: '#dc2626', color: '#fff', border: 'none', fontSize: '12px', fontWeight: '700', borderRadius: '8px', cursor: 'pointer' }}
+                  >
+                    Retry Update
+                  </button>
+                  <button
+                    onClick={async () => {
+                      const url = `https://github.com/furqan-debug/TrackOwl/releases/tag/v${updateVersion}`;
+                      try {
+                        const opener = (window as any).__TAURI__?.opener;
+                        if (opener?.openUrl) {
+                          await opener.openUrl(url);
+                        } else {
+                          window.open(url, '_blank');
+                        }
+                      } catch {
+                        window.open(url, '_blank');
+                      }
+                    }}
+                    style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', fontSize: '12px', fontWeight: '700', borderRadius: '8px', cursor: 'pointer' }}
+                  >
+                    Download Manually
+                  </button>
+                </div>
               </div>
             ) : (
               <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
