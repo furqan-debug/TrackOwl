@@ -24,6 +24,8 @@ export interface MemberFinancial {
     bill_rate: number;
     totalMinutes: number;
     totalCost: number;
+    totalBillable: number;
+    margin: number;
     sessions: number;
 }
 
@@ -225,7 +227,7 @@ export const reportService = {
     return { data: result, members };
   },
 
-  async fetchFinancials(start: string, end: string): Promise<MemberFinancial[]> {
+  async fetchFinancials(start: string, end: string, allowedMemberIds?: string[] | null): Promise<MemberFinancial[]> {
     const [{ data: membersData, error: memberErr }, { data: sessions, error: sessionErr }] = await Promise.all([
         supabase.from('members').select('id, full_name, pay_rate, bill_rate, auth_user_id'),
         supabase.from('sessions')
@@ -237,9 +239,18 @@ export const reportService = {
     if (memberErr) throw memberErr;
     if (sessionErr) throw sessionErr;
 
-    const memberMap: Record<string, { name: string; pay_rate: number; bill_rate: number }> = {};
+    const allowedSet = allowedMemberIds ? new Set(allowedMemberIds) : null;
+    const memberMap: Record<string, { id: string; name: string; pay_rate: number; bill_rate: number }> = {};
     (membersData || []).forEach((m: any) => {
-        const info = { name: m.full_name, pay_rate: m.pay_rate ?? 0, bill_rate: m.bill_rate ?? 0 };
+        if (allowedSet && !allowedSet.has(m.id) && !(m.auth_user_id && allowedSet.has(m.auth_user_id))) {
+            return;
+        }
+        const info = {
+            id: m.id,
+            name: m.full_name || 'Unknown Member',
+            pay_rate: Number(m.pay_rate ?? 0),
+            bill_rate: Number(m.bill_rate ?? 0),
+        };
         memberMap[m.id] = info;
         if (m.auth_user_id) {
             memberMap[m.auth_user_id] = info;
@@ -250,25 +261,34 @@ export const reportService = {
     (sessions || []).forEach((s: any) => {
         const mid = s.user_id;
         if (!mid) return;
-        if (!statsMap[mid]) statsMap[mid] = { minutes: 0, sessions: 0 };
-        statsMap[mid].sessions++;
+        const info = memberMap[mid];
+        if (allowedSet && !info) return;
+        const canonicalId = info ? info.id : mid;
+        if (!statsMap[canonicalId]) statsMap[canonicalId] = { minutes: 0, sessions: 0 };
+        statsMap[canonicalId].sessions++;
         const startMs = new Date(s.started_at).getTime();
         const endMs = s.ended_at ? new Date(s.ended_at).getTime() : Date.now();
-        statsMap[mid].minutes += Math.max(0, Math.round((endMs - startMs) / 60000));
+        statsMap[canonicalId].minutes += Math.max(0, Math.round((endMs - startMs) / 60000));
     });
 
     const result: MemberFinancial[] = Object.entries(statsMap).map(([uid, data]) => {
         const info = memberMap[uid];
+        const hours = data.minutes / 60;
+        const totalCost = info ? Math.round(hours * info.pay_rate * 100) / 100 : 0;
+        const totalBillable = info ? Math.round(hours * info.bill_rate * 100) / 100 : 0;
+        const margin = Math.round((totalBillable - totalCost) * 100) / 100;
         return {
-            member_id: uid,
+            member_id: info ? info.id : uid,
             full_name: info ? info.name : (uid.slice(0, 8) + '…'),
             pay_rate: info ? info.pay_rate : 0,
             bill_rate: info ? info.bill_rate : 0,
             totalMinutes: data.minutes,
-            totalCost: info ? Math.round((data.minutes / 60) * info.pay_rate * 100) / 100 : 0,
+            totalCost,
+            totalBillable,
+            margin,
             sessions: data.sessions,
         };
-    }).sort((a, b) => b.totalCost - a.totalCost);
+    }).sort((a, b) => b.totalCost - a.totalCost || b.totalMinutes - a.totalMinutes);
 
     return result;
   },
