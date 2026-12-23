@@ -34,6 +34,7 @@ const Dashboard = lazyPage(() => import('./components/Dashboard'), 'Dashboard');
 const Activity = lazyPage(() => import('./pages/Activity'), 'Activity');
 const Timesheets = lazyPage(() => import('./pages/Timesheets'), 'Timesheets');
 const Reports = lazyPage(() => import('./pages/Reports'), 'Reports');
+const Financials = lazyPage(() => import('./pages/Financials'), 'Financials');
 const People = lazyPage(() => import('./pages/People'), 'People');
 const Projects = lazyPage(() => import('./pages/Projects'), 'Projects');
 const Locations = lazyPage(() => import('./pages/Locations'), 'Locations');
@@ -205,6 +206,7 @@ function App() {
                           <Route path="/profile" element={<ProfilePage />} />
                           <Route path="/settings/security" element={<SecurityPage />} />
                           <Route path="/reports" element={<PremiumRoute><Reports /></PremiumRoute>} />
+                          <Route path="/reports/financials" element={<RepRoute><PremiumRoute><Financials /></PremiumRoute></RepRoute>} />
                           <Route path="/pricing" element={<Pricing />} />
 
                           {/* ── Admin-only pages (User role sees RepRoute AccessDenied) */}

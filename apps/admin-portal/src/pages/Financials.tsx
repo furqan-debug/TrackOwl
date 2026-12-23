@@ -196,7 +196,7 @@ export function Financials() {
                                                 <div className="flex items-center gap-4">
                                                     <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-[11px] font-bold shrink-0 shadow-shell-sm transition-transform group-hover/row:scale-105"
                                                         style={{ backgroundColor: i === 0 ? 'var(--color-chart-main)' : '#94a3b8' }}>
-                                                        {m.full_name.charAt(0).toUpperCase()}
+                                                        {(m.full_name || '?').charAt(0).toUpperCase()}
                                                     </div>
                                                     <span className="text-[13px] font-bold text-text-main tracking-tight">{m.full_name}</span>
                                                 </div>

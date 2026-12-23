@@ -150,7 +150,7 @@ export function MemberTimeline() {
                                     }`}>
                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${selectedMember?.id === m.id ? 'bg-[var(--chart-gold)] text-white' : 'bg-slate-200 text-text-muted'
                                     }`}>
-                                    {m.full_name.charAt(0).toUpperCase()}
+                                    {(m.full_name || '?').charAt(0).toUpperCase()}
                                 </div>
                                 <div className="min-w-0">
                                     <div className={`text-sm font-medium truncate ${selectedMember?.id === m.id ? 'text-blue-900' : 'text-text-main'}`}>
@@ -180,7 +180,7 @@ export function MemberTimeline() {
                         <div className="bg-surface rounded-xl border border-border shadow-shell-sm p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div className="flex items-center gap-4">
                                 <div className="w-14 h-14 bg-[var(--chart-gold)]/10 text-[var(--chart-gold)] rounded-xl flex items-center justify-center text-xl font-bold">
-                                    {selectedMember.full_name.charAt(0).toUpperCase()}
+                                    {(selectedMember.full_name || '?').charAt(0).toUpperCase()}
                                 </div>
                                 <div>
                                     <h1 className="text-xl font-semibold text-text-main">{selectedMember.full_name}</h1>
