@@ -81,8 +81,11 @@ export const navStructure: NavGroup[] = [
     {
         name: 'Reports',
         icon: FileText,
-        path: '/dashboard/reports',
         requiresPremium: true,
+        children: [
+            { name: 'Overview', path: '/dashboard/reports', requiresPremium: true },
+            { name: 'Financials', path: '/dashboard/reports/financials', allowedRoles: ['Owner', 'Admin', 'Manager', 'Viewer'], requiresPremium: true },
+        ],
     },
     {
         // People section is entirely admin/manager/viewer — User role excluded
@@ -92,6 +95,7 @@ export const navStructure: NavGroup[] = [
         children: [
             { name: 'Members', path: '/dashboard/people' },
             { name: 'Teams', path: '/dashboard/people/teams' },
+            { name: 'Member Timeline', path: '/dashboard/member-timeline', requiresPremium: true },
         ],
     },
     {
