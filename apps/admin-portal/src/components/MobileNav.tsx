@@ -27,7 +27,7 @@ export function MobileNav({ onClose }: MobileNavProps) {
             if (fav.path.startsWith('/dashboard/projects')) return false;
             if (fav.path.startsWith('/dashboard/people')) return false;
             if (fav.path === '/dashboard/settings' || fav.path.startsWith('/dashboard/settings/billing')) return false;
-            if (fav.path.startsWith('/dashboard/locations') || fav.path.startsWith('/dashboard/schedules')) return false;
+            if (fav.path.startsWith('/dashboard/locations')) return false;
         }
         return true;
     });

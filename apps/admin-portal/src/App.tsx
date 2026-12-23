@@ -34,11 +34,9 @@ const Dashboard = lazyPage(() => import('./components/Dashboard'), 'Dashboard');
 const Activity = lazyPage(() => import('./pages/Activity'), 'Activity');
 const Timesheets = lazyPage(() => import('./pages/Timesheets'), 'Timesheets');
 const Reports = lazyPage(() => import('./pages/Reports'), 'Reports');
-const DailyTotals = lazyPage(() => import('./pages/DailyTotals'), 'DailyTotals');
 const Financials = lazyPage(() => import('./pages/Financials'), 'Financials');
 const People = lazyPage(() => import('./pages/People'), 'People');
 const Projects = lazyPage(() => import('./pages/Projects'), 'Projects');
-const Schedules = lazyPage(() => import('./pages/Schedules'), 'Schedules');
 const Locations = lazyPage(() => import('./pages/Locations'), 'Locations');
 const JobSites = lazyPage(() => import('./pages/JobSites'), 'JobSites');
 const Todos = lazyPage(() => import('./pages/Todos'), 'Todos');
@@ -208,7 +206,6 @@ function App() {
                           <Route path="/profile" element={<ProfilePage />} />
                           <Route path="/settings/security" element={<SecurityPage />} />
                           <Route path="/reports" element={<PremiumRoute><Reports /></PremiumRoute>} />
-                          <Route path="/reports/daily" element={<PremiumRoute><DailyTotals /></PremiumRoute>} />
                           <Route path="/reports/financials" element={<RepRoute><PremiumRoute><Financials /></PremiumRoute></RepRoute>} />
                           <Route path="/pricing" element={<Pricing />} />
 
@@ -216,7 +213,6 @@ function App() {
                           <Route path="/people" element={<RepRoute><People /></RepRoute>} />
                           <Route path="/people/:id/edit" element={<RepRoute><MemberFormPage /></RepRoute>} />
                           <Route path="/people/teams" element={<RepRoute><Teams /></RepRoute>} />
-                          <Route path="/schedules" element={<RepRoute><Schedules /></RepRoute>} />
                           <Route path="/locations" element={<RepRoute><Locations /></RepRoute>} />
                           <Route path="/locations/job-sites" element={<RepRoute><JobSites /></RepRoute>} />
                           <Route path="/projects" element={<RepRoute><Projects /></RepRoute>} />
