@@ -352,15 +352,15 @@ export function Projects() {
                     {/* 🏗️ Main Ledger */}
                     <div className="bg-surface rounded-[24px] shadow-shell-sm border border-border overflow-hidden flex flex-col">
                         <div className="px-8 py-6 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface shrink-0">
-                            <div className="flex items-center gap-4">
-                                <div className="relative group/search w-[420px]">
-                                    <Search className="w-5 h-5 absolute left-5 top-1/2 -translate-y-1/2 text-text-muted group-focus-within/search:text-primary transition-colors" />
+                            <div className="flex items-center gap-4 w-full lg:w-auto">
+                                <div className="relative group/search w-full lg:w-[420px] max-w-full min-w-0">
+                                    <Search className="w-5 h-5 absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-text-muted group-focus-within/search:text-primary transition-colors" />
                                     <input
                                         type="text"
                                         placeholder="Search project or client..."
                                         value={searchQuery}
                                         onChange={e => setSearchQuery(e.target.value)}
-                                        className="w-full bg-surface-hover/50 border border-border rounded-2xl pl-14 pr-6 py-4 text-[15px] font-medium focus:outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary/40 transition-all shadow-inner"
+                                        className="w-full min-w-0 h-11 sm:h-12 pl-12 sm:pl-14 pr-4 sm:pr-6 bg-surface-solid border border-border rounded-xl text-[13px] sm:text-[14px] font-medium text-text-main placeholder:text-text-muted/60 outline-none focus:border-primary shadow-shell-sm focus:shadow-shell transition-all"
                                     />
                                 </div>
 

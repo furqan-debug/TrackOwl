@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Users, Search, Filter, Download, UserPlus, Trash2,
@@ -75,6 +75,18 @@ export function People() {
     const [members, setMembers] = useState<MemberRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
+    // The search box ends where the Members / Pending Invites tabs above it end.
+    const tabsRef = useRef<HTMLDivElement>(null);
+    const [tabsWidth, setTabsWidth] = useState<number | null>(null);
+    useLayoutEffect(() => {
+        const el = tabsRef.current;
+        if (!el) return;
+        const measure = () => setTabsWidth(el.offsetWidth);
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
     const [activeTab, setActiveTab] = useState<'Members' | 'Invites'>('Members');
     const [showFilters, setShowFilters] = useState(false);
 
@@ -450,7 +462,7 @@ export function People() {
                 </div>
             }
         >
-            <div className="flex bg-main/50 dark:bg-surface p-1 pb-[2px] rounded-xl border border-border/50 dark:border-border w-fit mb-8 h-11">
+            <div ref={tabsRef} className="flex bg-main/50 dark:bg-surface p-1 pb-[2px] rounded-xl border border-border/50 dark:border-border w-fit mb-8 h-11">
                 <button
                     onClick={() => setActiveTab('Members')}
                     className={clsx(
@@ -473,7 +485,10 @@ export function People() {
 
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
-                    <div className="relative group lg:w-[400px]">
+                    <div
+                        className="relative group lg:w-[var(--tabs-w)] lg:shrink-0"
+                        style={{ '--tabs-w': tabsWidth ? `${tabsWidth}px` : '400px' } as React.CSSProperties}
+                    >
                         <Search className="w-4 h-4 text-text-muted absolute left-4 top-1/2 -translate-y-1/2 group-focus-within:text-primary transition-colors" />
                         <input
                             type="text"

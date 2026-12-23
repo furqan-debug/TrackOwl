@@ -773,15 +773,15 @@ export function Timesheets() {
                 </div>
 
                 {/* Right side: Action buttons & Date navigation */}
-                <div className="flex flex-col gap-3 min-w-0 w-full min-[900px]:w-auto items-stretch min-[900px]:items-end shrink-0">
+                <div className="flex flex-col gap-3 min-w-0 w-full min-[900px]:w-auto items-stretch shrink-0">
                     {/* Top row: Filter & Add time & Refresh */}
-                    <div className="flex items-center gap-2.5 justify-end w-full sm:w-auto">
+                    <div className="flex items-center gap-2.5 w-full">
                         {/* Filter button */}
                         <button
                             onClick={() => setShowFilters(true)}
                             className={clsx(
-                                "flex items-center justify-center gap-2 h-12 rounded-xl text-[13px] font-bold shadow-shell-sm transition-all whitespace-nowrap border",
-                                !isRep && !isViewer ? "w-[120px] px-3" : "px-4",
+                                "flex items-center justify-center gap-2 h-10 rounded-xl text-[13px] font-bold shadow-shell-sm transition-all whitespace-nowrap border",
+                                "flex-1 min-w-0 px-3",
                                 hasActiveFilters
                                     ? "bg-primary/10 border-primary text-primary"
                                     : "bg-surface border-border text-text-muted hover:bg-surface-hover hover:text-text-main"
@@ -824,7 +824,7 @@ export function Timesheets() {
                                     setEntryError(null);
                                     setShowAddTime(true);
                                 }}
-                                className="w-[120px] flex items-center justify-center gap-2 px-3 h-12 bg-primary text-white rounded-xl text-[13px] font-bold shadow-shell-sm hover:bg-primary/90 transition-all whitespace-nowrap"
+                                className="flex-1 min-w-0 flex items-center justify-center gap-2 px-3 h-10 bg-primary text-white rounded-xl text-[13px] font-bold shadow-shell-sm hover:bg-primary/90 transition-all whitespace-nowrap"
                             >
                                 <Plus className="w-4 h-4 shrink-0" />
                                 <span>Add time</span>
@@ -836,15 +836,15 @@ export function Timesheets() {
                             onClick={handleRefresh}
                             refreshing={refreshing}
                             label="Refresh timesheets"
-                            className="refresh-btn--lg !cursor-pointer hover:text-text-main hover:bg-surface-hover shadow-shell-sm"
+                            className="!cursor-pointer hover:text-text-main hover:bg-surface-hover shadow-shell-sm"
                         />
                     </div>
 
                     {/* Bottom row: Date navigation */}
-                    <div className="flex items-center justify-end w-full sm:w-auto">
+                    <div className="flex items-center w-full">
                         <div
                             ref={dayNavRef}
-                            className="flex items-center h-10 bg-surface border border-border rounded-xl shadow-xs overflow-hidden w-full sm:w-auto min-w-[288px]"
+                            className="flex items-center h-10 bg-surface border border-border rounded-xl shadow-xs overflow-hidden w-full min-w-[288px]"
                         >
                             <button
                                 type="button"
