@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
     Camera,
@@ -135,6 +135,8 @@ export function MemberTimeline() {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedMember, setSelectedMember] = useState<MemberInfo | null>(null);
     const [selectedDate, setSelectedDate] = useState(todayStr);
+    // The calendar opens lined up with the whole arrows-and-date box.
+    const dayNavRef = useRef<HTMLDivElement>(null);
 
     const [sessions, setSessions] = useState<SessionRow[]>([]);
     const [activities, setActivities] = useState<ActivityRow[]>([]);
@@ -451,25 +453,30 @@ export function MemberTimeline() {
             maxWidth="full"
             actions={
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex items-center rounded-xl border border-border bg-surface p-1 gap-1">
+                    <div
+                        ref={dayNavRef}
+                        className="flex items-center h-10 min-w-[288px] rounded-xl border border-border bg-surface shadow-xs overflow-hidden"
+                    >
                         <button
                             type="button"
                             onClick={() => setSelectedDate((d) => shiftDate(d, -1))}
                             aria-label="Previous day"
-                            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-text-muted hover:text-text-main hover:bg-surface-hover transition-colors"
+                            className="h-full px-2.5 inline-flex items-center justify-center border-r border-border text-text-muted hover:text-text-main hover:bg-surface-hover transition-colors shrink-0"
                         >
                             <ChevronLeft className="w-4 h-4" />
                         </button>
                         <DatePicker
                             value={selectedDate}
                             onChange={(val) => setSelectedDate(val)}
-                            className="min-w-[155px]"
+                            anchorRef={dayNavRef}
+                            className="h-full flex-1 min-w-[155px]"
+                            triggerClassName="h-full px-3 py-0 border-0 bg-transparent hover:bg-surface-hover shadow-none rounded-none w-full"
                         />
                         <button
                             type="button"
                             onClick={() => setSelectedDate((d) => shiftDate(d, 1))}
                             aria-label="Next day"
-                            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-text-muted hover:text-text-main hover:bg-surface-hover transition-colors"
+                            className="h-full px-2.5 inline-flex items-center justify-center border-l border-border text-text-muted hover:text-text-main hover:bg-surface-hover transition-colors shrink-0"
                         >
                             <ChevronRight className="w-4 h-4" />
                         </button>
@@ -479,7 +486,7 @@ export function MemberTimeline() {
                         <button
                             type="button"
                             onClick={() => setSelectedDate(todayStr)}
-                            className="h-9 px-3 rounded-xl border border-border bg-surface text-[13px] font-medium text-text-main hover:bg-surface-hover transition-colors"
+                            className="h-10 px-3 rounded-xl border border-border bg-surface text-[13px] font-medium text-text-main hover:bg-surface-hover transition-colors"
                         >
                             Today
                         </button>
@@ -490,7 +497,7 @@ export function MemberTimeline() {
                         onClick={fetchTimeline}
                         disabled={loading || !selectedMember}
                         aria-label="Refresh timeline"
-                        className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-border bg-surface text-text-muted hover:text-text-main hover:bg-surface-hover transition-colors disabled:opacity-40"
+                        className="h-10 w-10 inline-flex items-center justify-center rounded-xl border border-border bg-surface text-text-muted hover:text-text-main hover:bg-surface-hover transition-colors disabled:opacity-40"
                     >
                         <RefreshCw className={clsx('w-4 h-4', loading && 'animate-spin')} />
                     </button>
