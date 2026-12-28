@@ -10,7 +10,6 @@ import {
     Keyboard,
     Mouse,
     Play,
-    RefreshCw,
     Search,
     Square,
     User,
@@ -20,7 +19,7 @@ import clsx from 'clsx';
 import { supabase } from '../lib/supabase';
 import { orgLocalToUtc } from '../lib/dataUtils';
 import { useAuth } from '../context/AuthContext';
-import { DatePicker, EmptyState, LoadingState, PageLayout } from '../components/ui';
+import { DatePicker, EmptyState, LoadingState, PageLayout, RefreshButton } from '../components/ui';
 import { SecureImage } from '../components/ui/SecureImage';
 
 interface MemberInfo {
@@ -492,15 +491,11 @@ export function MemberTimeline() {
                         </button>
                     )}
 
-                    <button
-                        type="button"
+                    <RefreshButton
                         onClick={fetchTimeline}
-                        disabled={loading || !selectedMember}
-                        aria-label="Refresh timeline"
-                        className="h-10 w-10 inline-flex items-center justify-center rounded-xl border border-border bg-surface text-text-muted hover:text-text-main hover:bg-surface-hover transition-colors disabled:opacity-40"
-                    >
-                        <RefreshCw className={clsx('w-4 h-4', loading && 'animate-spin')} />
-                    </button>
+                        refreshing={loading}
+                        label="Refresh timeline"
+                    />
                 </div>
             }
         >
