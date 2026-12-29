@@ -6,14 +6,13 @@ import {
     CircleDollarSign,
     Download,
     ExternalLink,
-    RefreshCw,
     Search,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { reportService } from '../services/report.service';
 import type { MemberFinancial } from '../services/report.service';
 import { useAuth } from '../context/AuthContext';
-import { PageLayout, EmptyState, LoadingState } from '../components/ui';
+import { PageLayout, EmptyState, LoadingState, RefreshButton } from '../components/ui';
 
 type DateRangeKey = 'This Week' | 'This Month' | 'Last Month' | 'All Time';
 type FilterMode = 'all' | 'tracked' | 'missing_rate';
@@ -246,15 +245,11 @@ export function Financials() {
                         ))}
                     </div>
 
-                    <button
-                        type="button"
+                    <RefreshButton
                         onClick={loadFinancials}
-                        disabled={loading}
-                        aria-label="Refresh financials"
-                        className="inline-flex items-center justify-center h-9 w-9 rounded-xl border border-border bg-surface text-text-muted hover:text-text-main hover:bg-surface-hover transition-colors disabled:opacity-50"
-                    >
-                        <RefreshCw className={clsx('w-4 h-4', loading && 'animate-spin')} />
-                    </button>
+                        refreshing={loading}
+                        label="Refresh financials"
+                    />
 
                     <button
                         type="button"
