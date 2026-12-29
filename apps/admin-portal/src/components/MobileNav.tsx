@@ -4,7 +4,7 @@ import { navStructure, owlLensNav, type Role } from '../nav/navModel';
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
 import clsx from 'clsx';
-import logoDark from '../assets/branding/4.svg';
+import logoDark from '../assets/branding/logo-dark.webp';
 import { initialOf } from '../lib/initials';
 
 interface MobileNavProps {

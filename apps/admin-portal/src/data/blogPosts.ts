@@ -1,25 +1,12 @@
 import rawPosts from './blogPosts.json';
 import type { BlogDiagramId } from '../components/blog/BlogDiagrams';
-
-export type BlogCategory =
-    | 'Time Tracking'
-    | 'Ethical Monitoring'
-    | 'Productivity Analytics'
-    | 'Timesheets & Payroll'
-    | 'Activity Tracking'
-    | 'Workforce Management'
-    | 'Comparisons'
-    | 'Integrations';
+import type { BlogPostMeta } from './blogMeta';
+export { BLOG_CATEGORIES, formatBlogDate } from './blogMeta';
+export type { BlogCategory, BlogCoverImage, BlogPostMeta } from './blogMeta';
 
 export interface BlogListItem {
     title?: string;
     text: string;
-}
-
-export interface BlogCoverImage {
-    src: string;
-    alt: string;
-    caption: string;
 }
 
 export interface BlogScreenshotFrame {
@@ -96,24 +83,7 @@ export interface BlogCta {
     secondaryLabel: string;
 }
 
-export interface BlogPost {
-    slug: string;
-    title: string;
-    shortTitle: string;
-    metaTitle: string;
-    metaDescription: string;
-    excerpt: string;
-    category: BlogCategory;
-    keywords: string[];
-    publishedAt: string;
-    updatedAt: string;
-    readingTimeMinutes: number;
-    author: {
-        name: string;
-        role: string;
-    };
-    featured: boolean;
-    coverImage: BlogCoverImage;
+export interface BlogPost extends BlogPostMeta {
     coverGallery?: BlogScreenshotFrame[];
     keyTakeaways: string[];
     sections: BlogSection[];
@@ -123,17 +93,6 @@ export interface BlogPost {
 }
 
 export const BLOG_POSTS: BlogPost[] = rawPosts as BlogPost[];
-
-export const BLOG_CATEGORIES: BlogCategory[] = [
-    'Time Tracking',
-    'Ethical Monitoring',
-    'Productivity Analytics',
-    'Timesheets & Payroll',
-    'Activity Tracking',
-    'Workforce Management',
-    'Comparisons',
-    'Integrations',
-];
 
 export function getBlogPostBySlug(slug: string | undefined): BlogPost | undefined {
     if (!slug) return undefined;
@@ -177,16 +136,4 @@ export function getBlogPostWordCount(post: BlogPost): number {
         }
     }
     return parts.join(' ').trim().split(/\s+/).filter(Boolean).length;
-}
-
-export function formatBlogDate(isoDate: string): string {
-    const [year, month, day] = isoDate.split('-').map(Number);
-    if (!year || !month || !day) return isoDate;
-    const date = new Date(Date.UTC(year, month - 1, day));
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        timeZone: 'UTC',
-    });
 }

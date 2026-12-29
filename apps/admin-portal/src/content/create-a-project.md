@@ -21,10 +21,10 @@ Understanding how to use the **Create a project** feature is essential for maxim
 3. Select **Projects** (`/dashboard/projects`).
 
 
-![Projects to Projects, then New Project.](/support/projects-new-project.png)
+![Projects to Projects, then New Project.](/support/projects-new-project.webp)
 ***Projects → Projects**, then **New Project**.*
 
-![The project form. Fill it in, then Create Project.](/support/new-project-create-button.png)
+![The project form. Fill it in, then Create Project.](/support/new-project-create-button.webp)
 *The project form. Fill it in, then **Create Project**.*
 
 ---

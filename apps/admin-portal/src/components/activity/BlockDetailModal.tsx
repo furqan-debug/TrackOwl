@@ -18,9 +18,12 @@ interface BlockDetailModalProps {
 }
 
 export function BlockDetailModal({ block, onClose, targetTz }: BlockDetailModalProps) {
-    const [loading, setLoading] = useState(true);
-    const [samples, setSamples] = useState<BlockMinuteSample[]>([]);
-    const [screenshots, setScreenshots] = useState<any[]>([]);
+    const blockKey = block ? `${block.session_id}:${block.block_start}:${block.block_end}` : null;
+    const [loadedData, setLoadedData] = useState<{
+        key: string;
+        samples: BlockMinuteSample[];
+        screenshots: any[];
+    } | null>(null);
     // The index, not the path. Holding the path alone meant the viewer had no
     // idea where that image sat in the block, so there was nothing to step to.
     const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -33,24 +36,25 @@ export function BlockDetailModal({ block, onClose, targetTz }: BlockDetailModalP
     }, [block]);
 
     useEffect(() => {
-        if (!block) return;
+        if (!block || !blockKey) return;
         let active = true;
-        setLoading(true);
 
         activityService.fetchBlockMinuteSamples(block.session_id, block.block_start, block.block_end)
             .then(({ samples: s, screenshots: ss }) => {
                 if (!active) return;
-                setSamples(s);
-                setScreenshots(ss);
-                setLoading(false);
+                setLoadedData({ key: blockKey, samples: s, screenshots: ss });
             })
             .catch(err => {
                 console.error('Failed to load block samples:', err);
-                if (active) setLoading(false);
+                if (active) setLoadedData({ key: blockKey, samples: [], screenshots: [] });
             });
 
         return () => { active = false; };
-    }, [block]);
+    }, [block, blockKey]);
+
+    const loading = Boolean(blockKey) && loadedData?.key !== blockKey;
+    const samples = loadedData?.key === blockKey ? loadedData.samples : [];
+    const screenshots = loadedData?.key === blockKey ? loadedData.screenshots : [];
 
     // Keyboard listener for Escape (closes lightbox or modal) and arrow navigation
     useEffect(() => {

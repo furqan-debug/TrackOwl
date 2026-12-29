@@ -20,7 +20,7 @@ Screenshots are captures taken by the desktop app during a tracked session. The 
 3. Select **Screenshots** (`/dashboard/activity`).
 
 
-![The day’s captures on Activity then Screenshots](/support/captures-grid.png)
+![The day’s captures on Activity then Screenshots](/support/captures-grid.webp)
 *A day’s captures on **Activity → Screenshots**, each stamped with the time it was taken.*
 
 ---

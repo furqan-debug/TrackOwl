@@ -44,6 +44,7 @@ export function FilterSelect({
         function handleClickOutside(event: MouseEvent) {
             if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
                 setIsOpen(false);
+                setSearchTerm('');
             }
         }
         document.addEventListener('mousedown', handleClickOutside);
@@ -52,35 +53,27 @@ export function FilterSelect({
 
     // Focus input when opened
     useEffect(() => {
-        if (isOpen && enableSearch) {
-            setTimeout(() => inputRef.current?.focus(), 100);
-        } else {
-            setSearchTerm('');
-        }
+        if (!isOpen || !enableSearch) return;
+        const t = setTimeout(() => inputRef.current?.focus(), 100);
+        return () => clearTimeout(t);
     }, [isOpen, enableSearch]);
 
-    // Placement calculation: flip up if close to bottom of window
-    useEffect(() => {
-        if (!isOpen) return;
-        if (dropdownDirection === 'up') {
-            setPlacement('up');
-            return;
-        }
-        if (dropdownDirection === 'down') {
-            setPlacement('down');
-            return;
-        }
-        if (containerRef.current) {
-            const rect = containerRef.current.getBoundingClientRect();
-            const spaceBelow = window.innerHeight - rect.bottom;
-            const spaceAbove = rect.top;
-            if (spaceBelow < 260 && spaceAbove > spaceBelow) {
-                setPlacement('up');
-            } else {
-                setPlacement('down');
+    const toggleOpen = () => {
+        setIsOpen((prev) => {
+            const next = !prev;
+            if (!next) {
+                setSearchTerm('');
+            } else if (dropdownDirection === 'up' || dropdownDirection === 'down') {
+                setPlacement(dropdownDirection);
+            } else if (containerRef.current) {
+                const rect = containerRef.current.getBoundingClientRect();
+                const spaceBelow = window.innerHeight - rect.bottom;
+                const spaceAbove = rect.top;
+                setPlacement(spaceBelow < 260 && spaceAbove > spaceBelow ? 'up' : 'down');
             }
-        }
-    }, [isOpen, dropdownDirection]);
+            return next;
+        });
+    };
 
     const allOption = useMemo(() => options.find(o => o.id.toLowerCase() === 'all'), [options]);
     const otherOptions = useMemo(() => options.filter(o => o.id.toLowerCase() !== 'all'), [options]);
@@ -105,7 +98,7 @@ export function FilterSelect({
     return (
         <div ref={containerRef} className={clsx("relative", className, isOpen && "z-50")}>
             <div 
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={toggleOpen}
                 className={clsx(
                     "flex items-center gap-3 px-4 py-2 cursor-pointer transition-all h-full rounded-xl select-none",
                     isOpen

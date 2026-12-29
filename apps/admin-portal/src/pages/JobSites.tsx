@@ -41,22 +41,22 @@ export function JobSites() {
     const [saving, setSaving] = useState(false);
     const [formData, setFormData] = useState({ name: '', address: '', radius: 150 });
 
-    useEffect(() => {
-        fetchSites();
-    }, []);
-
     async function fetchSites() {
         setLoading(true);
         const { data, error } = await supabase
             .from('job_sites')
-            .select('*')
+            .select('id, name, address, radius, latitude, longitude, status, assigned_members, created_at')
             .order('created_at', { ascending: false });
 
         if (!error && data) {
-            setSites(data);
+            setSites(data as JobSite[]);
         }
         setLoading(false);
     }
+
+    useEffect(() => {
+        void fetchSites();
+    }, []);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();

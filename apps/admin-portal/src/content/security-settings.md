@@ -21,7 +21,7 @@ Understanding how to use the **Security settings** feature is essential for maxi
 3. Select **Security & 2FA** (`/dashboard/settings/security`).
 
 
-![Settings to Security & 2FA: two-factor authentication and a password change, for your own ](/support/security-settings-page.png)
+![Settings to Security & 2FA: two-factor authentication and a password change, for your own ](/support/security-settings-page.webp)
 ***Settings → Security & 2FA**: two-factor authentication and a password change, for your own account.*
 
 ---

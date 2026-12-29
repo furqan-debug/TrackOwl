@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
-import HeaderLogo from '../assets/branding/header-2.svg';
+import HeaderLogo from '../assets/branding/logo-dark.webp';
 import { Footer } from '../components/Footer';
-import { ContactModal } from './Landing';
+import { ContactModal } from '../components/ContactModal';
 
 export function Terms() {
     const navigate = useNavigate();

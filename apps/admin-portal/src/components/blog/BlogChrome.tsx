@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { twMerge } from 'tailwind-merge';
-import HeaderLogo from '../../assets/branding/header-2.svg';
+import HeaderLogo from '../../assets/branding/logo-dark.webp';
 
 /**
  * Exact TrackOwl Landing navbar preserved for public blog pages.

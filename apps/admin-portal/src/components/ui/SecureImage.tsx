@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
 import { Loader2, ImageOff } from 'lucide-react';
-import { getCachedUrl, setCachedUrl } from '../../lib/urlCache';
+import { getCachedUrl, resolveSignedUrl } from '../../lib/urlCache';
 
 interface SecureImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     path: string;
@@ -11,74 +10,63 @@ interface SecureImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 const EXPIRY_SECONDS = 86400; // 24 hours
 
-export function SecureImage({ path, bucket = 'screenshots', className, fallback, ...props }: SecureImageProps) {
-    const [url, setUrl] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+function extractStoragePath(path: string): string {
+    if (path.includes('.supabase.co/storage/v1/object/')) {
+        const parts = path.split('/avatars/');
+        if (parts.length > 1) {
+            return parts[1];
+        }
+    }
+    return path;
+}
+
+interface AsyncResult {
+    key: string;
+    url: string | null;
+    error: boolean;
+}
+
+export function SecureImage({
+    path,
+    bucket = 'screenshots',
+    className,
+    fallback,
+    loading: imgLoading = 'lazy',
+    decoding = 'async',
+    ...props
+}: SecureImageProps) {
+    const requestKey = `${bucket}:${path}`;
+    const isDirectExternal = Boolean(
+        path && path.startsWith('http') && !path.includes('.supabase.co/storage/v1/object/')
+    );
+    const syncUrl = path ? (isDirectExternal ? path : getCachedUrl(bucket, path)) : null;
+
+    const [asyncState, setAsyncState] = useState<AsyncResult | null>(null);
 
     useEffect(() => {
-        const fetchSignedUrl = async () => {
-            // No path means there is nothing to sign. Returning without clearing
-            // `loading` left the component spinning forever instead of falling
-            // through to the placeholder.
-            if (!path) {
-                setUrl(null);
-                setError(true);
-                setLoading(false);
-                return;
-            }
-            
-            // 1. If it's already a full URL AND NOT a Supabase storage URL, use it directly
-            if (path.startsWith('http') && !path.includes('.supabase.co/storage/v1/object/')) {
-                setUrl(path);
-                setLoading(false);
-                return;
-            }
+        if (!path || syncUrl) return;
 
-            // 2. Check internal cache first to avoid redundant Supabase API calls & egress
-            const cached = getCachedUrl(bucket, path);
-            if (cached) {
-                setUrl(cached);
-                setLoading(false);
-                return;
-            }
+        let cancelled = false;
+        const storagePath = extractStoragePath(path);
 
-            // 3. Extract the final path if it's a full Supabase URL
-            let finalPath = path;
-            if (path.includes('.supabase.co/storage/v1/object/')) {
-                const parts = path.split('/avatars/');
-                if (parts.length > 1) {
-                    finalPath = parts[1];
-                }
-            }
+        resolveSignedUrl(bucket, path, storagePath, EXPIRY_SECONDS).then((signedUrl) => {
+            if (cancelled) return;
+            setAsyncState({
+                key: requestKey,
+                url: signedUrl,
+                error: !signedUrl,
+            });
+        });
 
-            try {
-                setLoading(true);
-                setError(false);
-                
-                const { data, error: storageError } = await supabase.storage
-                    .from(bucket)
-                    .createSignedUrl(finalPath, EXPIRY_SECONDS);
-
-                if (storageError) throw storageError;
-                
-                if (data?.signedUrl) {
-                    // Update cache and state
-                    setCachedUrl(bucket, path, data.signedUrl, EXPIRY_SECONDS);
-                    setUrl(data.signedUrl);
-                } else {
-                    setError(true);
-                }
-            } catch (err) {
-                console.error(`Error loading secure image from ${bucket}:`, err);
-                setError(true);
-            } finally {
-                setLoading(false);
-            }
+        return () => {
+            cancelled = true;
         };
+    }, [path, bucket, syncUrl, requestKey]);
 
-        fetchSignedUrl();
-    }, [path, bucket]);
+    const resolvedState = asyncState?.key === requestKey ? asyncState : null;
+    const url = syncUrl ?? resolvedState?.url ?? null;
+    const error = !path || Boolean(resolvedState?.error);
+    const loading = Boolean(path) && !syncUrl && !resolvedState;
 
     if (loading) {
         if (fallback) {
@@ -102,5 +90,5 @@ export function SecureImage({ path, bucket = 'screenshots', className, fallback,
         );
     }
 
-    return <img src={url} className={className} {...props} />;
+    return <img src={url} className={className} loading={imgLoading} decoding={decoding} {...props} />;
 }

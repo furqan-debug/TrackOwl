@@ -338,7 +338,7 @@ export function formatDateInTz(date: string | Date | number, targetTz?: string |
             month: 'short',
             day: 'numeric'
         });
-    } catch (e) {
+    } catch {
         // Fallback for invalid/empty timezone uses admin's local TZ
         return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
@@ -374,17 +374,17 @@ export function getGroupingDateInTz(date: string | Date | number, targetTz?: str
         if (year && month && day) {
             return `${year}-${month}-${day}`;
         }
-    } catch (e) {
+    } catch {
         // Fallback
     }
     // Fallback using en-CA directly if parts fail
     try {
         return d.toLocaleDateString('en-CA', { timeZone: targetTz || undefined });
-    } catch (e) {
+    } catch {
         // If the timezone string is invalid, fallback to the browser's local timezone
         try {
             return d.toLocaleDateString('en-CA');
-        } catch (e2) {
+        } catch {
             // Absolute last resort
             return d.toISOString().split('T')[0];
         }
@@ -403,7 +403,7 @@ export function getDayIndexInTz(date: string | Date | number, targetTz?: string 
         const index = days.indexOf(dayStr);
         if (index !== -1) return index;
         return d.getDay();
-    } catch (e) {
+    } catch {
         return d.getDay();
     }
 }

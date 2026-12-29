@@ -9,9 +9,9 @@ import {
 } from 'lucide-react';
 import { marked } from 'marked';
 import { motion, AnimatePresence } from 'framer-motion';
-import HeaderLogo from '../assets/branding/header-2.svg';
+import HeaderLogo from '../assets/branding/logo-dark.webp';
 import { Footer } from '../components/Footer';
-import { ContactModal } from './Landing';
+import { ContactModal } from '../components/ContactModal';
 import '../support.css';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useOfflineBannerClaim } from '../components/ui/offlineBannerScope';

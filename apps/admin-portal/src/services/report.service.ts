@@ -87,7 +87,9 @@ export const reportService = {
     if (organizationId) {
         try {
             await supabase.rpc('rpc_auto_terminate_inactive_sessions', { p_org_id: organizationId });
-        } catch (_) {}
+        } catch {
+            // Non-blocking cleanup RPC
+        }
     }
 
     let membersQuery = supabase.from('members')
@@ -362,7 +364,9 @@ export const reportService = {
     if (organizationId) {
         try {
             await supabase.rpc('rpc_auto_terminate_inactive_sessions', { p_org_id: organizationId });
-        } catch (_) {}
+        } catch {
+            // Non-blocking cleanup RPC
+        }
     }
 
     // Paginate sessions to avoid Supabase's 1000-row PostgREST cap

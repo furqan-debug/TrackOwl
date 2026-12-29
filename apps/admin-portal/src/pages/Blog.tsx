@@ -4,16 +4,16 @@ import { ArrowRight, Calculator, Clock, Percent, Search, X } from 'lucide-react'
 import { twMerge } from 'tailwind-merge';
 import {
     BLOG_CATEGORIES,
-    BLOG_POSTS,
+    BLOG_META as BLOG_POSTS,
     formatBlogDate,
     type BlogCategory,
-    type BlogPost,
-} from '../data/blogPosts';
+    type BlogPostMeta as BlogPost,
+} from '../data/blogMeta';
 import { SITE_ORIGIN, useSeo } from '../lib/useSeo';
 import { BlogHeader, EditorialThumbnail } from '../components/blog/BlogChrome';
 import { BlogNewsletterBox } from '../components/blog/BlogNewsletterBox';
 import { Footer } from '../components/Footer';
-import { ContactModal } from './Landing';
+import { ContactModal } from '../components/ContactModal';
 
 const SERIF = 'font-editorial-serif';
 

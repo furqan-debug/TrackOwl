@@ -20,11 +20,11 @@ Understanding how to use the **Manual time entry** feature is essential for maxi
 2. In the left sidebar, open **Timesheets** (`/dashboard/timesheets`).
 
 
-![Add time on the Timesheets page](/support/timesheets-add-time.png)
+![Add time on the Timesheets page](/support/timesheets-add-time.webp)
 ***Timesheets**, then **Add time**. Member names are blurred here; you will see your own team.*
 
 
-![Adding time by hand: the member, the project, the date and the start and end times.](/support/manual-time-entry-dialog.png)
+![Adding time by hand: the member, the project, the date and the start and end times.](/support/manual-time-entry-dialog.webp)
 *Adding time by hand: the member, the project, the date and the start and end times.*
 
 ---

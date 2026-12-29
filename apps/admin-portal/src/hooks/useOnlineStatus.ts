@@ -1,4 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+function subscribe(callback: () => void) {
+    window.addEventListener('online', callback);
+    window.addEventListener('offline', callback);
+    return () => {
+        window.removeEventListener('online', callback);
+        window.removeEventListener('offline', callback);
+    };
+}
+
+function getSnapshot(): boolean {
+    return typeof navigator === 'undefined' ? true : navigator.onLine;
+}
+
+function getServerSnapshot(): boolean {
+    return true;
+}
 
 /**
  * Whether the browser currently has a connection.
@@ -15,25 +32,5 @@ import { useEffect, useState } from 'react';
  * trade for a warning — it will not cry wolf.
  */
 export function useOnlineStatus(): boolean {
-    const [online, setOnline] = useState(() =>
-        typeof navigator === 'undefined' ? true : navigator.onLine,
-    );
-
-    useEffect(() => {
-        const up = () => setOnline(true);
-        const down = () => setOnline(false);
-
-        window.addEventListener('online', up);
-        window.addEventListener('offline', down);
-
-        // The connection can drop between first render and this effect.
-        setOnline(navigator.onLine);
-
-        return () => {
-            window.removeEventListener('online', up);
-            window.removeEventListener('offline', down);
-        };
-    }, []);
-
-    return online;
+    return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

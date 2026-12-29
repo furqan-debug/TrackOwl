@@ -21,10 +21,10 @@ Understanding how to use the **Create a task** feature is essential for maximizi
 3. Select **To-Dos** (`/dashboard/projects/todos`).
 
 
-![Projects to To-Dos, then Add Task.](/support/todos-add-task-button.png)
+![Projects to To-Dos, then Add Task.](/support/todos-add-task-button.webp)
 ***Projects → To-Dos**, then **Add Task**.*
 
-![The new to-do: a title, the project it belongs to, a deadline, assignees and any detail.](/support/todos-new-objective.png)
+![The new to-do: a title, the project it belongs to, a deadline, assignees and any detail.](/support/todos-new-objective.webp)
 *The new to-do: a title, the project it belongs to, a deadline, assignees and any detail.*
 
 ---

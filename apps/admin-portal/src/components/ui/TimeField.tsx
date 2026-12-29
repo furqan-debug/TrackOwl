@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Clock } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -49,17 +49,19 @@ const BOX =
 export function TimeField({ value, onChange, label, hint }: TimeFieldProps) {
     const { hour, minute, meridiem } = split(value);
 
+    const [prevValue, setPrevValue] = useState(value);
     const [hourText, setHourText] = useState(hour);
     const [minuteText, setMinuteText] = useState(minute);
     const [meridiemText, setMeridiemText] = useState(meridiem);
 
     // Follow the value when it changes from outside — opening the edit modal on
     // another session — without fighting what is being typed.
-    useEffect(() => {
+    if (value !== prevValue) {
+        setPrevValue(value);
         setHourText(hour);
         setMinuteText(minute);
         setMeridiemText(meridiem);
-    }, [hour, minute, meridiem]);
+    }
 
     const commitHour = () => {
         const n = Number(hourText.trim());

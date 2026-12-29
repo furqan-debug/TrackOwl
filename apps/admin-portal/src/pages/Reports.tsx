@@ -21,7 +21,6 @@ import {
     LoadingState, EmptyState, RefreshButton, PieShareTooltip
 } from '../components/ui';
 import clsx from 'clsx';
-import Lenis from 'lenis';
 import { formatDuration, orgLocalToUtc } from '../lib/dataUtils';
 import { useAuth } from '../context/AuthContext';
 import { useSearchParams } from 'react-router-dom';
@@ -197,31 +196,7 @@ export function Reports() {
         }[];
     }>({ dates: [], rows: [] });
 
-    useEffect(() => {
-        if (!scrollRef.current) return;
-
-        const lenis = new Lenis({
-            wrapper: scrollRef.current,
-            content: scrollRef.current.querySelector('table') || undefined,
-            infinite: false,
-            gestureOrientation: 'vertical',
-            lerp: 0.1,
-        });
-
-        let frameId: number;
-        function raf(time: number) {
-            lenis.raf(time);
-            frameId = requestAnimationFrame(raf);
-        }
-        frameId = requestAnimationFrame(raf);
-
-        return () => {
-            lenis.destroy();
-            cancelAnimationFrame(frameId);
-        };
-    }, [tableData]);
-
-        const [membersLoaded, setMembersLoaded] = useState(false);
+    const [membersLoaded, setMembersLoaded] = useState(false);
 
     useEffect(() => {
         if (!organizationId) return;

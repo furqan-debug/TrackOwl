@@ -21,7 +21,7 @@ Understanding how to use the **Update payment method** feature is essential for 
 3. Select **Billing & Plans** (`/dashboard/settings/billing`).
 
 
-![The card on file, and Update payment method, which opens the payment provider’s own portal](/support/billing-payment-method.png)
+![The card on file, and Update payment method, which opens the payment provider’s own portal](/support/billing-payment-method.webp)
 *The card on file, and **Update payment method**, which opens the payment provider’s own portal.*
 
 ---

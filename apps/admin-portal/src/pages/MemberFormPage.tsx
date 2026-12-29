@@ -438,7 +438,7 @@ export function MemberFormPage() {
                 setAvatarUrl(data.avatar_url || null);
                 setLocation(data.location || '');
             }
-        } catch (err: any) {
+        } catch {
             setError('Failed to load member profile.');
         } finally {
             setLoading(false);
@@ -593,7 +593,7 @@ export function MemberFormPage() {
                 setSaveSuccess(false);
                 navigate('/dashboard/people');
             }, 800);
-        } catch (err: any) {
+        } catch {
             setError('Could not save changes. Please try again.');
         } finally {
             setSaving(false);

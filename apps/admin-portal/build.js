@@ -568,7 +568,39 @@ ${rssItems}
   );
 }
 
+function syncBlogIndexes() {
+  const dataDir = path.join(__dirname, 'src', 'data');
+  const postsPath = path.join(dataDir, 'blogPosts.json');
+  if (!fs.existsSync(postsPath)) return;
+  const posts = JSON.parse(fs.readFileSync(postsPath, 'utf-8'));
+  const meta = posts.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    shortTitle: p.shortTitle,
+    metaTitle: p.metaTitle,
+    metaDescription: p.metaDescription,
+    excerpt: p.excerpt,
+    category: p.category,
+    keywords: p.keywords,
+    publishedAt: p.publishedAt,
+    updatedAt: p.updatedAt,
+    readingTimeMinutes: p.readingTimeMinutes,
+    author: p.author,
+    featured: p.featured,
+    coverImage: p.coverImage,
+  }));
+  const footerLinks = posts.slice(0, 4).map((p) => ({
+    slug: p.slug,
+    shortTitle: p.shortTitle,
+  }));
+  fs.writeFileSync(path.join(dataDir, 'blogMeta.json'), JSON.stringify(meta));
+  fs.writeFileSync(path.join(dataDir, 'blogFooterLinks.json'), JSON.stringify(footerLinks));
+}
+
 try {
+  // 0. Sync lightweight blog metadata indexes before bundling
+  syncBlogIndexes();
+
   // 1. Build the Admin Portal
   console.log('>>> Building Admin Portal...');
   execSync('tsc -b && vite build', { stdio: 'inherit' });

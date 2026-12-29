@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { Input } from '../components/ui/Input';
 import { useNavigate } from 'react-router-dom';
 
-import LogoIcon from '../assets/branding/3.svg';
+import LogoIcon from '../assets/branding/logo-light.webp';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 type Step = 'form' | 'sent';
@@ -27,7 +27,7 @@ export function ForgotPassword() {
             const redirectTo = `${window.location.origin}/update-password`;
             await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
             setStep('sent');
-        } catch (err: any) {
+        } catch {
             // Silently complete to prevent user enumeration
             setStep('sent');
         } finally {

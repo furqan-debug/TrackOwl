@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 interface Favorite {
     name: string;
@@ -30,24 +30,28 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         localStorage.setItem('digireps_favorites', JSON.stringify(favorites));
     }, [favorites]);
 
-    const toggleFavorite = (name: string, path: string) => {
-        setFavorites(prev => {
-            const exists = prev.find(f => f.path === path);
+    const toggleFavorite = useCallback((name: string, path: string) => {
+        setFavorites((prev) => {
+            const exists = prev.some((f) => f.path === path);
             if (exists) {
-                return prev.filter(f => f.path !== path);
-            } else {
-                // Add to the top of the list
-                return [{ name, path }, ...prev];
+                return prev.filter((f) => f.path !== path);
             }
+            return [{ name, path }, ...prev];
         });
-    };
+    }, []);
 
-    const isFavorite = (path: string) => {
-        return favorites.some(f => f.path === path);
-    };
+    const isFavorite = useCallback(
+        (path: string) => favorites.some((f) => f.path === path),
+        [favorites]
+    );
+
+    const value = useMemo(
+        () => ({ favorites, toggleFavorite, isFavorite }),
+        [favorites, toggleFavorite, isFavorite]
+    );
 
     return (
-        <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite }}>
+        <FavoritesContext.Provider value={value}>
             {children}
         </FavoritesContext.Provider>
     );

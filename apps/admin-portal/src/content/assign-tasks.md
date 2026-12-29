@@ -21,10 +21,10 @@ Understanding how to use the **Assign tasks** feature is essential for maximizin
 3. Select **To-Dos** (`/dashboard/projects/todos`).
 
 
-![Projects to To-Dos, then Add Task.](/support/todos-add-task.png)
+![Projects to To-Dos, then Add Task.](/support/todos-add-task.webp)
 ***Projects → To-Dos**, then **Add Task**.*
 
-![Search the member list and tick everyone the to-do belongs to, or use Select all.](/support/todos-assignees.png)
+![Search the member list and tick everyone the to-do belongs to, or use Select all.](/support/todos-assignees.webp)
 *Search the member list and tick everyone the to-do belongs to, or use **Select all**.*
 
 ---

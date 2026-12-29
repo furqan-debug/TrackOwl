@@ -8,7 +8,6 @@ import {
     ChevronLeft, ChevronRight,
     Camera, Download, CheckSquare, Square, X, Loader2, ShieldCheck
 } from 'lucide-react';
-import JSZip from 'jszip';
 import { supabase } from '../lib/supabase';
 import { getCachedUrl, setCachedUrl } from '../lib/urlCache';
 import { PageLayout, StatMetric, FilterSelect, LoadingState, ScreenshotModal, DatePicker, RefreshButton } from '../components/ui';
@@ -442,6 +441,7 @@ export function Activity() {
             message: `Preparing download of ${selectedList.length} captures...`,
         });
 
+        const { default: JSZip } = await import('jszip');
         const zip = new JSZip();
         let totalBytes = 0;
         let successCount = 0;

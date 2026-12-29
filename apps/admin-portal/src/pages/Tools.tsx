@@ -14,7 +14,7 @@ import {
 import { twMerge } from 'tailwind-merge';
 import { BlogHeader } from '../components/blog/BlogChrome';
 import { Footer } from '../components/Footer';
-import { ContactModal } from './Landing';
+import { ContactModal } from '../components/ContactModal';
 import { SITE_ORIGIN, useSeo } from '../lib/useSeo';
 
 const SERIF = 'font-editorial-serif';

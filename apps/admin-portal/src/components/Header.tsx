@@ -8,8 +8,8 @@ import { navStructure, matchActive, type Role } from '../nav/navModel';
 import { useAuth } from '../context/AuthContext';
 import { SecureImage } from './ui/SecureImage';
 import { useTheme } from '../hooks/useTheme';
-import logoLight from '../assets/branding/3.svg';
-import logoDark from '../assets/branding/4.svg';
+import logoLight from '../assets/branding/logo-light.webp';
+import logoDark from '../assets/branding/logo-dark.webp';
 import { initialOf } from '../lib/initials';
 
 export interface HeaderProps {

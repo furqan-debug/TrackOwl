@@ -21,7 +21,7 @@ Understanding how to use the **Organization settings** feature is essential for 
 3. Select **Org Settings** (`/dashboard/settings`).
 
 
-![Settings to Org Settings, with its five tabs down the left and the organisation timezone o](/support/org-settings-timezone.png)
+![Settings to Org Settings, with its five tabs down the left and the organisation timezone o](/support/org-settings-timezone.webp)
 ***Settings → Org Settings**, with its five tabs down the left and the organisation timezone open.*
 
 ---

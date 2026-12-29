@@ -417,7 +417,7 @@ export function Billing() {
                                 await refreshProfile();
                                 alert('Sandbox subscription reset back to Basic successfully!');
                                 window.location.reload();
-                            } catch (err) {
+                            } catch {
                                 alert('Failed to reset sandbox billing.');
                             } finally {
                                 setSaving(false);
@@ -582,7 +582,7 @@ export function Billing() {
                                 <div className="flex items-center gap-4 px-3 py-1.5 bg-main/60 rounded-md border border-border/20 w-fit shadow-sm">
                                     <button
                                         onClick={() => setSeatsToPurchase(Math.max(Math.max(1, memberCount), seatsToPurchase - 1))}
-                                        disabled={seatsToPurchase <= Math.max(1, memberCount) || (organization.settings?.target_seats && seatsToPurchase <= organization.settings.target_seats)}
+                                        disabled={seatsToPurchase <= Math.max(1, memberCount) || Boolean(organization.settings?.target_seats && seatsToPurchase <= organization.settings.target_seats)}
                                         className="w-9 h-9 flex items-center justify-center rounded-md bg-surface border border-border/30 text-text-main hover:text-primary hover:border-primary/55 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed shadow-sm cursor-pointer"
                                     >
                                         <Minus className="w-4 h-4" />

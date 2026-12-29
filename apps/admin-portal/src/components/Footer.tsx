@@ -1,6 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom';
-import HeaderLogo from '../assets/branding/header-2.svg';
-import { BLOG_POSTS } from '../data/blogPosts';
+import HeaderLogo from '../assets/branding/logo-dark.webp';
+import blogFooterLinks from '../data/blogFooterLinks.json';
 
 interface FooterProps {
     /** Opens the page's contact dialog. Without it, Contact stays a mailto link. */
@@ -82,7 +82,7 @@ export function Footer({ onContactClick }: FooterProps = {}) {
                             </Link>
                         </h4>
                         <ul className="space-y-3 text-sm text-slate-400">
-                            {BLOG_POSTS.slice(0, 4).map((post) => (
+                            {blogFooterLinks.map((post) => (
                                 <li key={post.slug}>
                                     <Link
                                         to={`/blog/${post.slug}`}

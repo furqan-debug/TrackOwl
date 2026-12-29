@@ -21,7 +21,7 @@ Deactivating a user instantly revokes their login access and stops all tracking,
 3. Select **Members** (`/dashboard/people`).
 
 
-![The Status filter on Team Members, open on Active and Inactive](/support/members-status-filter.png)
+![The Status filter on Team Members, open on Active and Inactive](/support/members-status-filter.webp)
 *The **Status** filter on **People → Members**. Switch it to **Inactive** to find people who have been deactivated. Member names are blurred here; you will see your own team.*
 
 ---

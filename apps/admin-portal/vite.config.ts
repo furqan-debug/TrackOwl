@@ -20,8 +20,11 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('jspdf') || id.includes('jspdf-autotable') || id.includes('jszip')) {
+            if (id.includes('jspdf') || id.includes('jspdf-autotable')) {
               return 'vendor-pdf';
+            }
+            if (id.includes('jszip')) {
+              return 'vendor-zip';
             }
             if (id.includes('recharts')) {
               return 'vendor-charts';

@@ -55,9 +55,17 @@ export const teamService = {
     if (error) throw error;
 
     const permsMap: Record<string, LeadPermissions> = {};
-    data?.forEach((p: any) => {
-        const { id, team_id, member_id, created_at, updated_at, ...rest } = p;
-        permsMap[member_id] = rest;
+    data?.forEach((p: Record<string, unknown>) => {
+        const rest = { ...p };
+        const memberId = String(rest.member_id ?? '');
+        delete rest.id;
+        delete rest.team_id;
+        delete rest.member_id;
+        delete rest.created_at;
+        delete rest.updated_at;
+        if (memberId) {
+            permsMap[memberId] = rest as unknown as LeadPermissions;
+        }
     });
 
     return permsMap;

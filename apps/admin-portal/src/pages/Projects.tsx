@@ -596,7 +596,9 @@ function ProjectRow({ project, isSelected, onSelect, onEdit, onRefresh, isViewer
             const newStatus = project.status === 'Active' ? 'Archived' : 'Active';
             await supabase.from('projects').update({ status: newStatus }).eq('id', project.id);
             onRefresh();
-        } catch { }
+        } catch {
+            // ignore transient archive errors
+        }
     }
 
     async function handleDelete() {
@@ -604,7 +606,9 @@ function ProjectRow({ project, isSelected, onSelect, onEdit, onRefresh, isViewer
         try {
             await supabase.from('projects').delete().eq('id', project.id);
             onRefresh();
-        } catch { }
+        } catch {
+            // ignore transient delete errors
+        }
     }
 
     const limit = project.budget_limit || 0;

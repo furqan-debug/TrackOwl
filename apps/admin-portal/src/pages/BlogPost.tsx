@@ -33,7 +33,7 @@ import { BlogDiagram } from '../components/blog/BlogDiagrams';
 import { BlogNewsletterBox } from '../components/blog/BlogNewsletterBox';
 import { BlogScreenshotSwitcher } from '../components/blog/BlogScreenshotSwitcher';
 import { Footer } from '../components/Footer';
-import { ContactModal } from './Landing';
+import { ContactModal } from '../components/ContactModal';
 
 const SERIF = 'font-editorial-serif';
 

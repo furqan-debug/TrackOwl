@@ -7,7 +7,7 @@ import { useFavorites } from '../context/FavoritesContext';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { SecureImage } from '../components/ui/SecureImage';
-import logoDark from '../assets/branding/4.svg';
+import logoDark from '../assets/branding/logo-dark.webp';
 import sidebarIcon from '../assets/branding/icon.png';
 import { initialOf } from '../lib/initials';
 import { owlLensService } from '../services/owlLens.service';
@@ -34,7 +34,8 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
     const effectiveCollapsed = overlay ? false : isCollapsed;
     const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
     const [favoritesExpanded, setFavoritesExpanded] = useState(true);
-    const [avatarError, setAvatarError] = useState(false);
+    const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+    const avatarError = Boolean(profile?.avatar_url && failedAvatarUrl === profile.avatar_url);
 
     /* ── Owl Lens alert count ─────────────────── */
     const [owlAlertCount, setOwlAlertCount] = useState(0);
@@ -63,11 +64,6 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
         }, 5 * 60_000);
         return () => { cancelled = true; clearInterval(interval); };
     }, [showOwlLens, organization?.id]);
-
-    // Reset error state if avatar changes
-    useEffect(() => {
-        setAvatarError(false);
-    }, [profile?.avatar_url]);
 
     // Filtered nav structure based on roles
     const filteredNav = useMemo(() => {
@@ -101,28 +97,15 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
         });
     }, [favorites, userRole]);
 
-    useEffect(() => {
-        const currentPath = location.pathname;
-        const newExpanded = { ...expandedGroups };
-        let changed = false;
-
-        filteredNav.forEach(group => {
-            if (group.children) {
-                const isChildActive = group.children.some(child => matchActive(currentPath, child.path));
-                if (isChildActive && !newExpanded[group.name]) {
-                    newExpanded[group.name] = true;
-                    changed = true;
-                }
-            }
-        });
-
-        if (changed) {
-            setExpandedGroups(newExpanded);
-        }
-    }, [location.pathname, filteredNav]);
-
     const toggleGroup = (name: string) => {
-        setExpandedGroups(prev => ({ ...prev, [name]: !prev[name] }));
+        setExpandedGroups((prev) => {
+            const group = filteredNav.find((g) => g.name === name);
+            const hasActiveChild = Boolean(
+                group?.children?.some((child) => matchActive(location.pathname, child.path))
+            );
+            const current = prev[name] ?? hasActiveChild;
+            return { ...prev, [name]: !current };
+        });
     };
 
     const renderBadge = (badge?: BadgeType) => {
@@ -286,9 +269,9 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                     )}
                     {filteredNav.map((group) => {
                         const hasChildren = group.children && group.children.length > 0;
-                        const isExpanded = !effectiveCollapsed && expandedGroups[group.name];
+                        const isChildActive = Boolean(hasChildren && group.children?.some(c => matchActive(location.pathname, c.path)));
+                        const isExpanded = !effectiveCollapsed && (expandedGroups[group.name] ?? isChildActive);
                         const isDirectlyActive = group.path && location.pathname === group.path;
-                        const isChildActive = hasChildren && group.children?.some(c => matchActive(location.pathname, c.path));
 
                         return (
                             <div key={group.name} className="flex flex-col">
@@ -427,7 +410,7 @@ export function Sidebar({ overlay = false, onOverlayClose, isCollapsed = false, 
                                         bucket="avatars"
                                         alt={profile.full_name || 'User Avatar'}
                                         className="w-full h-full object-cover"
-                                        onError={() => setAvatarError(true)}
+                                        onError={() => setFailedAvatarUrl(profile.avatar_url)}
                                     />
                                 ) : (
                                     initialOf(profile?.full_name, profile?.email)

@@ -21,7 +21,7 @@ Understanding how to use the **View invoices** feature is essential for maximizi
 3. Select **Billing & Plans** (`/dashboard/settings/billing`).
 
 
-![Billing History at the foot of the page. Each invoice can be downloaded.](/support/billing-history.png)
+![Billing History at the foot of the page. Each invoice can be downloaded.](/support/billing-history.webp)
 ***Billing History** at the foot of the page. Each invoice can be downloaded.*
 
 ---

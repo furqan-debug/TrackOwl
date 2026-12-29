@@ -63,17 +63,6 @@ export function Locations() {
     const [members, setMembers] = useState<{id: string, full_name: string}[]>([]);
     const [selectedMemberId, setSelectedMemberId] = useState<string>('all');
 
-    useEffect(() => {
-        fetchCurrentIp();
-        supabase.from('members').select('id, full_name').eq('status', 'Active').then(({ data }) => {
-            if (data) setMembers(data);
-        });
-    }, []);
-
-    useEffect(() => {
-        fetchLocations();
-    }, [selectedMemberId]);
-
     async function fetchCurrentIp() {
         try {
             const res = await fetch('https://ipapi.co/json/');
@@ -82,7 +71,7 @@ export function Locations() {
         } catch { /* silent */ }
     }
 
-    async function fetchLocations() {
+    const fetchLocations = async (memberId: string) => {
         setLoading(true);
 
         let query = supabase
@@ -90,8 +79,8 @@ export function Locations() {
             .select('id, user_id, started_at')
             .order('started_at', { ascending: false });
 
-        if (selectedMemberId.toLowerCase() !== 'all') {
-            query = query.eq('user_id', selectedMemberId);
+        if (memberId.toLowerCase() !== 'all') {
+            query = query.eq('user_id', memberId);
         }
 
         const { data: sessions } = await query.limit(100);
@@ -138,7 +127,19 @@ export function Locations() {
 
         setLocations(result);
         setLoading(false);
-    }
+    };
+
+    useEffect(() => {
+        void fetchCurrentIp();
+        supabase.from('members').select('id, full_name').eq('status', 'Active').then(({ data }) => {
+            if (data) setMembers(data);
+        });
+    }, []);
+
+    useEffect(() => {
+        void fetchLocations(selectedMemberId);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedMemberId]);
 
     const uniqueCountries = new Set(locations.map(l => l.country)).size;
 

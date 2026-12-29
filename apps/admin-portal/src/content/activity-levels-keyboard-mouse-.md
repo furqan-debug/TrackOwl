@@ -23,7 +23,7 @@ Understanding how to use the **Activity levels (Keyboard/Mouse)** feature is ess
 3. Select **Activity Blocks** (`/dashboard/activity/blocks`).
 
 
-![Clicks and Keys for the selected day, on Activity to Screenshots. These are counts of mous](/support/activity-levels-clicks-keys.png)
+![Clicks and Keys for the selected day, on Activity to Screenshots. These are counts of mous](/support/activity-levels-clicks-keys.webp)
 *Clicks and Keys for the selected day, on **Activity → Screenshots**. These are counts of mouse and keyboard events, never what was typed.*
 
 ---

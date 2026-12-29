@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { Mail, Lock, User, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 import { Input } from '../components/ui/Input';
 
-import LogoIcon from '../assets/branding/3.svg';
+import LogoIcon from '../assets/branding/logo-light.webp';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 export function Signup() {

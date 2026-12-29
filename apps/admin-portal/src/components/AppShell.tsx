@@ -6,8 +6,8 @@ import { MobileNav } from './MobileNav.tsx';
 import { useAuth } from '../context/AuthContext';
 import { LockScreen } from './access/LockScreen';
 import { useTheme } from '../hooks/useTheme';
-import logoDark from '../assets/branding/4.svg';
-import logoLight from '../assets/branding/3.svg';
+import logoDark from '../assets/branding/logo-dark.webp';
+import logoLight from '../assets/branding/logo-light.webp';
 
 interface AppShellProps {
     children: React.ReactNode;
@@ -15,7 +15,9 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
     const location = useLocation();
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+    const mobileMenuOpen = mobileMenuPath === location.pathname;
+    const setMobileMenuOpen = (open: boolean) => setMobileMenuPath(open ? location.pathname : null);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const { organization } = useAuth();
     const { theme, toggleTheme } = useTheme();
@@ -25,14 +27,13 @@ export function AppShell({ children }: AppShellProps) {
     const mainRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
-        setMobileMenuOpen(false);
         // Ensure that navigating between pages, forms, or detail views always starts at the top
         mainRef.current?.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     }, [location.pathname, location.search]);
 
     useEffect(() => {
         function handleEscape(e: KeyboardEvent) {
-            if (e.key === 'Escape') setMobileMenuOpen(false);
+            if (e.key === 'Escape') setMobileMenuPath(null);
         }
         document.addEventListener('keydown', handleEscape);
         return () => document.removeEventListener('keydown', handleEscape);

@@ -118,13 +118,13 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-weekly.png",
+            "src": "/blog/timesheets-weekly.webp",
             "alt": "TrackOwl weekly timesheets rollup showing daily team totals and average activity scores across the workweek",
             "caption": "Tracked desktop sessions roll up automatically into clean weekly views, eliminating Friday spreadsheet reconstructions."
           },
           {
             "type": "figure",
-            "src": "/blog/desktop-app-tracker.png",
+            "src": "/blog/desktop-app-tracker.webp",
             "alt": "TrackOwl Desktop App v2.0.75 showing live Company Time, daily 8-hour goal, weekly 40-hour progress, project selector, and personal notification settings",
             "caption": "Inside the TrackOwl desktop app: team members see Company Time, daily and weekly progress bars, active project totals, and sync status at a glance."
           }
@@ -229,20 +229,20 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/dashboard-overview.png",
+      "src": "/blog/dashboard-overview.webp",
       "alt": "TrackOwl Team Overview dashboard displaying daily tracked hours, active projects, live presence, and project time distribution",
       "caption": "TrackOwl centralizes live team presence, daily tracked hours, and project-level time distribution in one operational dashboard."
     },
     "coverGallery": [
       {
         "label": "Team Overview",
-        "src": "/blog/dashboard-overview.png",
+        "src": "/blog/dashboard-overview.webp",
         "alt": "TrackOwl Team Overview dashboard displaying daily tracked hours, active projects, live presence, and project time distribution",
         "caption": "Top of the Dashboard: live team focus, total tracked hours, active project count, hourly Time Tracked curve, and project Time Distribution."
       },
       {
         "label": "Visual Stream & Live Directory",
-        "src": "/blog/dashboard-lower.png",
+        "src": "/blog/dashboard-lower.webp",
         "alt": "Lower fold of TrackOwl Dashboard showing Visual Activity Stream with focus levels and the Live Directory of currently working team members",
         "caption": "Below the fold: Visual Activity Stream previews recent work intervals alongside the Live Directory showing who is currently working and on which project."
       }
@@ -273,7 +273,7 @@
     },
     "featured": false,
     "coverImage": {
-      "src": "/blog/desktop-app-overview.png",
+      "src": "/blog/desktop-app-overview.webp",
       "alt": "TrackOwl Desktop App v2.0.75 showing Sign In, main project time tracker with Company Time and sync indicator, and Settings view",
       "caption": "The TrackOwl desktop app (v2.0.75) pairs a compact, low-footprint native window with live Company Time, project goals, sync status, and personal notification preferences."
     },
@@ -350,7 +350,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/desktop-app-tracker.png",
+            "src": "/blog/desktop-app-tracker.webp",
             "alt": "TrackOwl Desktop App main tracker showing Company Time, daily 8-hour goal, weekly 40-hour breakdown, and Settings panel",
             "caption": "Contributors see daily and weekly progress, project hours, live sync timestamps, and personal account settings directly inside the desktop app."
           }
@@ -539,7 +539,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/owl-lens-overview.png",
+            "src": "/blog/owl-lens-overview.webp",
             "alt": "TrackOwl Owl Lens detail pane showing inline screenshot thumbnails from a flagged activity window alongside timer proof",
             "caption": "When an activity exception is flagged, Owl Lens surfaces inline screenshot thumbnails from that exact window so managers verify context in seconds."
           }
@@ -605,20 +605,20 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/activity-screenshots.png",
+      "src": "/blog/activity-screenshots.webp",
       "alt": "TrackOwl Screenshots and visual audit timeline showing 10-minute activity heatmap, clicks, keystrokes, and app usage",
       "caption": "TrackOwl pairs periodic screen captures with 10-minute activity heatmaps and foreground app breakdowns for transparent, consent-based proof of work."
     },
     "coverGallery": [
       {
         "label": "Activity Heatmap",
-        "src": "/blog/activity-screenshots.png",
+        "src": "/blog/activity-screenshots.webp",
         "alt": "TrackOwl Screenshots top view showing mouse clicks, keyboard events, total duration, 10-minute activity heatmap, and top software usage",
         "caption": "Top of Screenshots: 10-minute resolution activity heatmap paired with daily clicks, keystrokes, total duration, and top utilized applications."
       },
       {
         "label": "Captures Grid",
-        "src": "/blog/activity-captures.png",
+        "src": "/blog/activity-captures.webp",
         "alt": "TrackOwl Captures grid displaying timestamped periodic work screenshots stored securely",
         "caption": "Below the heatmap: periodic, consent-based work captures organized chronologically with timestamps and encrypted storage indicators."
       }
@@ -754,7 +754,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/owl-lens-detail.png",
+            "src": "/blog/owl-lens-detail.webp",
             "alt": "TrackOwl Owl Lens Workday not started view showing consecutive untracked working days and usual start-time baseline",
             "caption": "Attendance exceptions receive their own tailored evidence view displaying consecutive untracked workdays against each person’s usual start-time pattern."
           }
@@ -820,7 +820,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/owl-lens-overview.png",
+      "src": "/blog/owl-lens-overview.webp",
       "alt": "TrackOwl Owl Lens exception queue highlighting a critical typing-rate alert with timer window proof and inline screenshot previews",
       "caption": "Owl Lens replaces hours of manual timeline checks with a prioritized Needs Attention queue backed by exact metrics, timer ranges, and inline screenshot previews."
     }
@@ -896,7 +896,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-approvals.png",
+            "src": "/blog/timesheets-approvals.webp",
             "alt": "TrackOwl Timesheet Approvals queue listing pending member hours with one-click Approve and Reject controls",
             "caption": "Before payroll closes, managers review pending hours in the Timesheet Approvals queue with one-click Approve and Reject controls."
           }
@@ -945,7 +945,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/settings-timezone.png",
+            "src": "/blog/settings-timezone.webp",
             "alt": "TrackOwl Settings Work Governance panel configuring the default Organization Timezone for reports and timesheets",
             "caption": "Setting an authoritative Organization Timezone under Work Governance ensures overnight remote shifts never split inconsistently across pay periods."
           }
@@ -993,7 +993,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/timesheets-view.png",
+      "src": "/blog/timesheets-view.webp",
       "alt": "TrackOwl automated daily timesheets table showing tracked project durations, active and idle percentages, timezone, and time windows",
       "caption": "Automated daily timesheets capture project scope, active versus idle ratios, and exact start-to-end windows anchored to your workspace timezone."
     }
@@ -1119,19 +1119,19 @@
             "frames": [
               {
                 "label": "Telemetry & Idle",
-                "src": "/blog/settings-telemetry-idle.png",
+                "src": "/blog/settings-telemetry-idle.webp",
                 "alt": "TrackOwl Settings Data Telemetry panel configuring App Usage, URL Tracking, Idle Detection seconds, Auto-Terminate Session, and non-productive sites",
                 "caption": "Settings → Telemetry: configure Idle Detection timeouts, Auto-Terminate grace periods, App/URL tracking toggles, and non-productive site rules."
               },
               {
                 "label": "Work Governance",
-                "src": "/blog/settings-timezone.png",
+                "src": "/blog/settings-timezone.webp",
                 "alt": "TrackOwl Settings Work Governance panel configuring default Organization Timezone for reports and timesheets",
                 "caption": "Settings → Governance: set your organization’s authoritative timezone so daily cutoffs, activity blocks, and timesheets stay aligned."
               },
               {
                 "label": "Notifications",
-                "src": "/blog/settings-notifications.png",
+                "src": "/blog/settings-notifications.webp",
                 "alt": "TrackOwl Settings Notifications panel with toggles for Inactivity Alerts and Cap Threshold Alerts",
                 "caption": "Settings → Notifications: enable automatic Inactivity Alerts for members and Cap Threshold Alerts when daily or weekly hour limits are reached."
               }
@@ -1210,7 +1210,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/activity-blocks.png",
+      "src": "/blog/activity-blocks.webp",
       "alt": "TrackOwl 10-minute Activity Blocks table showing active percentages, mouse clicks, keystroke counts, and primary apps",
       "caption": "Ten-minute Activity Blocks display active engagement scores, click and key counts (without logging typed text), and primary app or domain context."
     }
@@ -1298,7 +1298,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/calendar-attendance.png",
+            "src": "/blog/calendar-attendance.webp",
             "alt": "TrackOwl Team Calendar showing corporate holidays, approved leave legend, and organization timezone alignment",
             "caption": "The Team Calendar aligns approved leave, company holidays, and operational notes to your organization’s timezone."
           }
@@ -1367,7 +1367,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/schedules-attendance.png",
+      "src": "/blog/schedules-attendance.webp",
       "alt": "TrackOwl Personnel Schedules view displaying total activity, peak day, active coverage span, and operational efficiency heatmap",
       "caption": "Personnel Schedules visualize team coverage across the week, highlighting peak operational days and daily active spans."
     }
@@ -1452,13 +1452,13 @@
             "frames": [
               {
                 "label": "Activity & Top Apps",
-                "src": "/blog/reports-overview.png",
+                "src": "/blog/reports-overview.webp",
                 "alt": "TrackOwl Reports top fold displaying hours worked, activity score, sessions, captures, Activity Trend chart, and Top Apps donut",
                 "caption": "Top of Reports: weekly KPI summary, multi-day Activity Trend curve, and Top Apps breakdown across all teams or individual members."
               },
               {
                 "label": "Time Allocation & Matrix",
-                "src": "/blog/reports-lower.png",
+                "src": "/blog/reports-lower.webp",
                 "alt": "Lower fold of TrackOwl Reports displaying daily Time Allocation bar chart and exportable Timesheet Matrix by team member",
                 "caption": "Below the charts: daily Time Allocation bars and the exportable Timesheet Matrix comparing hours per member across every day of the week."
               }
@@ -1535,20 +1535,20 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/app-usage.png",
+      "src": "/blog/app-usage.webp",
       "alt": "TrackOwl App Usage analytics showing total software time, App Distribution donut chart, and foreground application and domain list",
       "caption": "App Usage & Distribution breaks down foreground desktop applications and browser domains (such as Zoom Meetings and Google Docs) strictly while the timer is active."
     },
     "coverGallery": [
       {
         "label": "App Distribution",
-        "src": "/blog/app-usage.png",
+        "src": "/blog/app-usage.webp",
         "alt": "TrackOwl App Usage analytics showing total tools used, total tracked software time, and App Distribution donut chart",
         "caption": "Top of App Usage: total tracked software time and time-weighted App Distribution across your team’s primary desktop and web tools."
       },
       {
         "label": "Detailed App List",
-        "src": "/blog/app-usage-list.png",
+        "src": "/blog/app-usage-list.webp",
         "alt": "Searchable App List table in TrackOwl showing App Name, browser Domain, Window Title, Category, and Time Used",
         "caption": "Below the chart: searchable App List detailing foreground applications, browser domains, window titles, categories, and exact time spent."
       }
@@ -1637,7 +1637,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/amounts-owed.png",
+            "src": "/blog/amounts-owed.webp",
             "alt": "TrackOwl Payments Due report calculating accrued member compensation from hourly pay rates and verified tracked hours",
             "caption": "The Payments Due report automatically multiplies verified tracked hours by each member’s configured hourly rate for accurate, audit-ready payouts."
           }
@@ -1726,7 +1726,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/projects-overview.png",
+      "src": "/blog/projects-overview.webp",
       "alt": "TrackOwl Projects management directory listing active projects, tracking status, assigned teams, and budget configurations",
       "caption": "TrackOwl organizes distributed operations across active client projects with per-project tracking controls, assigned teams, and budget alerts."
     }
@@ -1830,7 +1830,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/dashboard-overview.png",
+            "src": "/blog/dashboard-overview.webp",
             "alt": "TrackOwl Team Overview dashboard displaying daily tracked hours, active projects, live presence, and project distribution",
             "caption": "TrackOwl unifies live team presence, project distribution, timesheets, and Owl Lens in one workspace without add-on sprawl."
           }
@@ -1866,7 +1866,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/owl-lens-overview.png",
+            "src": "/blog/owl-lens-overview.webp",
             "alt": "TrackOwl Owl Lens exception queue highlighting flagged items with inline proof and screenshot previews",
             "caption": "Owl Lens surfaces missed shift starts, unusually long workdays, forgotten timers, and synthetic input spikes in one triage queue."
           },
@@ -1911,7 +1911,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/dashboard-overview.png",
+      "src": "/blog/dashboard-overview.webp",
       "alt": "TrackOwl Team Overview dashboard showing live tracked hours, active projects, and team presence",
       "caption": "TrackOwl combines desktop time tracking, ethical screenshots, automated timesheets, and Owl Lens in a single transparent workspace."
     }
@@ -2015,7 +2015,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/desktop-app-tracker.png",
+            "src": "/blog/desktop-app-tracker.webp",
             "alt": "TrackOwl Desktop App showing Company Time, daily 8-hour goal, weekly 40-hour goal, and project selector",
             "caption": "Inside the TrackOwl desktop client: team members track against clear daily and weekly hour limits with live sync indicators."
           }
@@ -2061,7 +2061,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-weekly.png",
+            "src": "/blog/timesheets-weekly.webp",
             "alt": "TrackOwl weekly timesheets view showing daily hours and activity percentages across the workweek",
             "caption": "Automated weekly timesheets turn desktop sessions into payroll-ready daily totals across your organization’s business timezone."
           }
@@ -2099,7 +2099,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/owl-lens-overview.png",
+      "src": "/blog/owl-lens-overview.webp",
       "alt": "TrackOwl Owl Lens view displaying prioritized workforce exceptions with supporting activity metrics and screenshots",
       "caption": "Owl Lens delivers exception-based productivity insights inside TrackOwl Premium without paid anomaly add-ons."
     }
@@ -2203,7 +2203,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/activity-screenshots.png",
+            "src": "/blog/activity-screenshots.webp",
             "alt": "TrackOwl Activity Screenshots view showing 10-minute activity heatmap, aggregate click/key counts, and top app usage",
             "caption": "TrackOwl gives operators 10-minute activity heatmaps and transparent app summaries without capturing keystroke contents."
           }
@@ -2219,7 +2219,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/settings-telemetry-idle.png",
+            "src": "/blog/settings-telemetry-idle.webp",
             "alt": "TrackOwl Organization Settings showing transparent telemetry toggles, screenshot frequency, and idle detection policy",
             "caption": "Workspace administrators configure idle policies and optional screenshot rules openly from Organization Settings."
           },
@@ -2271,7 +2271,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/activity-screenshots.png",
+      "src": "/blog/activity-screenshots.webp",
       "alt": "TrackOwl ethical screenshot monitoring and 10-minute activity heatmap view",
       "caption": "TrackOwl pairs consent-based captures with aggregate activity heatmaps so teams keep privacy intact while proving work hours."
     }
@@ -2391,7 +2391,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/app-usage.png",
+            "src": "/blog/app-usage.webp",
             "alt": "TrackOwl App & Website Usage report displaying time breakdown across tools and productivity categories",
             "caption": "TrackOwl maps active desktop sessions to application and website categories so leads spot tool sprawl and context switching."
           },
@@ -2436,7 +2436,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/reports-overview.png",
+      "src": "/blog/reports-overview.webp",
       "alt": "TrackOwl Reports Overview showing tracked hours, team activity summaries, and exportable operational metrics",
       "caption": "TrackOwl turns verified project hours into ready-to-export financial, utilization, and timesheet reports."
     }
@@ -2556,7 +2556,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/schedules-attendance.png",
+            "src": "/blog/schedules-attendance.webp",
             "alt": "TrackOwl Schedules and Attendance matrix showing shift coverage, active hours, and absences across team members",
             "caption": "TrackOwl pairs shift attendance tracking with automated timesheets inside Premium at nearly half the cost of DeskTime Premium."
           },
@@ -2601,7 +2601,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/desktop-app-overview.png",
+      "src": "/blog/desktop-app-overview.webp",
       "alt": "TrackOwl Desktop App overview showing cross-platform project timer and daily hour limits",
       "caption": "TrackOwl’s native desktop app tracks only when started, buffers offline segments in SQLite, and enforces daily and weekly hour limits."
     }
@@ -2735,7 +2735,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-approvals.png",
+            "src": "/blog/timesheets-approvals.webp",
             "alt": "TrackOwl Manual Time Approvals queue showing pending adjustment requests, member notes, and approve or reject actions",
             "caption": "TrackOwl separates timer-logged hours from manual adjustments and routes edits through a transparent approval queue."
           },
@@ -2780,7 +2780,7 @@
       "secondaryLabel": "Request a demo"
     },
     "coverImage": {
-      "src": "/blog/timesheets-view.png",
+      "src": "/blog/timesheets-view.webp",
       "alt": "TrackOwl Timesheets overview showing tracked durations, manual entries, and payroll-ready summaries",
       "caption": "TrackOwl pairs opt-in desktop timers with automated timesheets, approvals, and verifiable proof of work."
     }
@@ -2902,7 +2902,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/owl-lens-overview.png",
+            "src": "/blog/owl-lens-overview.webp",
             "alt": "TrackOwl Owl Lens exception queue highlighting flagged sessions for manager review",
             "caption": "Owl Lens replaces manual screenshot policing with a prioritized exception queue so managers only inspect sessions that actually need attention."
           },
@@ -3065,7 +3065,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/activity-screenshots.png",
+            "src": "/blog/activity-screenshots.webp",
             "alt": "TrackOwl Screenshots dashboard showing activity heatmap, app usage, and captures",
             "caption": "TrackOwl combines a 10-minute activity heatmap, top app usage, and visual work captures in a single responsive view."
           },
@@ -3196,7 +3196,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/settings-telemetry-idle.png",
+            "src": "/blog/settings-telemetry-idle.webp",
             "alt": "TrackOwl telemetry and idle timeout settings panel",
             "caption": "Workspace administrators define transparent idle thresholds and capture policies so expectations are clear to every team member."
           }
@@ -3308,7 +3308,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/app-usage.png",
+            "src": "/blog/app-usage.webp",
             "alt": "TrackOwl App Usage analytics showing time spent across CRM, helpdesk, and browser tools",
             "caption": "App and website usage views show how much agent time goes into helpdesk and CRM tools versus internal overhead."
           }
@@ -3487,7 +3487,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-weekly.png",
+            "src": "/blog/timesheets-weekly.webp",
             "alt": "TrackOwl weekly timesheet breakdown across projects and days",
             "caption": "Weekly timesheets in TrackOwl roll up automatically by project and member—ready for one-click approval."
           }
@@ -3593,7 +3593,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/owl-lens-overview.png",
+            "src": "/blog/owl-lens-overview.webp",
             "alt": "TrackOwl Owl Lens exception queue that triggers Slack notifications",
             "caption": "Every Slack alert links directly back to the exact Owl Lens detail card with full context and supporting evidence."
           }
@@ -3744,7 +3744,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/owl-lens-overview.png",
+            "src": "/blog/owl-lens-overview.webp",
             "alt": "TrackOwl Owl Lens exception queue that triggers Microsoft Teams notifications",
             "caption": "Every Microsoft Teams alert links directly back to the exact Owl Lens detail card with full context and supporting evidence."
           }
@@ -3895,7 +3895,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/owl-lens-overview.png",
+            "src": "/blog/owl-lens-overview.webp",
             "alt": "TrackOwl Owl Lens exception queue that triggers Discord notifications",
             "caption": "Every Discord alert links directly back to the exact Owl Lens detail card with full context and supporting evidence."
           }
@@ -4045,7 +4045,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/owl-lens-overview.png",
+            "src": "/blog/owl-lens-overview.webp",
             "alt": "TrackOwl Owl Lens exception queue that triggers Google Chat notifications",
             "caption": "Every Google Chat alert links directly back to the exact Owl Lens detail card with full context and supporting evidence."
           }
@@ -4144,7 +4144,7 @@
     },
     "featured": false,
     "coverImage": {
-      "src": "/blog/dashboard-overview.png",
+      "src": "/blog/dashboard-overview.webp",
       "alt": "TrackOwl workspace analytics feeding automated webhook workflows across Zapier, Make, and n8n",
       "caption": "Signed JSON webhooks stream TrackOwl events into Zapier, Make, n8n, or your own backend in real time."
     },
@@ -4366,7 +4366,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/projects-overview.png",
+            "src": "/blog/projects-overview.webp",
             "alt": "TrackOwl Projects workspace displaying synced GitHub projects and budgets",
             "caption": "Synced GitHub projects appear directly inside TrackOwl Projects—preserving any local billing rates, client assignments, or budget limits you configure."
           }
@@ -4525,7 +4525,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/projects-overview.png",
+            "src": "/blog/projects-overview.webp",
             "alt": "TrackOwl Projects workspace displaying synced Jira Cloud projects and budgets",
             "caption": "Synced Jira Cloud projects appear directly inside TrackOwl Projects—preserving any local billing rates, client assignments, or budget limits you configure."
           }
@@ -4679,7 +4679,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/projects-overview.png",
+            "src": "/blog/projects-overview.webp",
             "alt": "TrackOwl Projects workspace displaying synced Linear projects and budgets",
             "caption": "Synced Linear projects appear directly inside TrackOwl Projects—preserving any local billing rates, client assignments, or budget limits you configure."
           }
@@ -4833,7 +4833,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/projects-overview.png",
+            "src": "/blog/projects-overview.webp",
             "alt": "TrackOwl Projects workspace displaying synced Trello projects and budgets",
             "caption": "Synced Trello projects appear directly inside TrackOwl Projects—preserving any local billing rates, client assignments, or budget limits you configure."
           }
@@ -4987,7 +4987,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/projects-overview.png",
+            "src": "/blog/projects-overview.webp",
             "alt": "TrackOwl Projects workspace displaying synced ClickUp projects and budgets",
             "caption": "Synced ClickUp projects appear directly inside TrackOwl Projects—preserving any local billing rates, client assignments, or budget limits you configure."
           }
@@ -5141,7 +5141,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/projects-overview.png",
+            "src": "/blog/projects-overview.webp",
             "alt": "TrackOwl Projects workspace displaying synced Asana projects and budgets",
             "caption": "Synced Asana projects appear directly inside TrackOwl Projects—preserving any local billing rates, client assignments, or budget limits you configure."
           }
@@ -5295,7 +5295,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/projects-overview.png",
+            "src": "/blog/projects-overview.webp",
             "alt": "TrackOwl Projects workspace displaying synced GitLab projects and budgets",
             "caption": "Synced GitLab projects appear directly inside TrackOwl Projects—preserving any local billing rates, client assignments, or budget limits you configure."
           }
@@ -5393,7 +5393,7 @@
     },
     "featured": false,
     "coverImage": {
-      "src": "/blog/timesheets-view.png",
+      "src": "/blog/timesheets-view.webp",
       "alt": "TrackOwl timesheet totals formatted for QuickBooks Online time import",
       "caption": "Export clean QuickBooks-ready CSVs directly from Settings → Integrations with one-click pay-period presets."
     },
@@ -5457,7 +5457,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-view.png",
+            "src": "/blog/timesheets-view.webp",
             "alt": "TrackOwl timesheets ready for QuickBooks Online export",
             "caption": "Tracked sessions automatically bucket into your workspace timezone and calculate weekly regular vs. overtime hours before export."
           }
@@ -5555,7 +5555,7 @@
     },
     "featured": false,
     "coverImage": {
-      "src": "/blog/timesheets-weekly.png",
+      "src": "/blog/timesheets-weekly.webp",
       "alt": "TrackOwl weekly hours breakdown ready for Xero Payroll Ordinary and Overtime export",
       "caption": "TrackOwl automatically separates Ordinary Hours and Overtime Hours per calendar week before exporting for Xero."
     },
@@ -5619,7 +5619,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-view.png",
+            "src": "/blog/timesheets-view.webp",
             "alt": "TrackOwl timesheets ready for Xero Payroll export",
             "caption": "Tracked sessions automatically bucket into your workspace timezone and calculate weekly regular vs. overtime hours before export."
           }
@@ -5781,7 +5781,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-view.png",
+            "src": "/blog/timesheets-view.webp",
             "alt": "TrackOwl timesheets ready for Gusto Payroll export",
             "caption": "Tracked sessions automatically bucket into your workspace timezone and calculate weekly regular vs. overtime hours before export."
           }
@@ -5879,7 +5879,7 @@
     },
     "featured": false,
     "coverImage": {
-      "src": "/blog/timesheets-approvals.png",
+      "src": "/blog/timesheets-approvals.webp",
       "alt": "TrackOwl timesheet summary formatted for ADP Workforce payroll import",
       "caption": "Export pay-period Reg Hours, O/T Hours, and Total Hours ready for ADP Workforce payroll processing."
     },
@@ -5943,7 +5943,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-view.png",
+            "src": "/blog/timesheets-view.webp",
             "alt": "TrackOwl timesheets ready for ADP Workforce export",
             "caption": "Tracked sessions automatically bucket into your workspace timezone and calculate weekly regular vs. overtime hours before export."
           }
@@ -6106,7 +6106,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/timesheets-view.png",
+            "src": "/blog/timesheets-view.webp",
             "alt": "TrackOwl timesheets ready for Deel export",
             "caption": "Tracked sessions automatically bucket into your workspace timezone and calculate weekly regular vs. overtime hours before export."
           }
@@ -6205,7 +6205,7 @@
     },
     "featured": false,
     "coverImage": {
-      "src": "/blog/schedules-attendance.png",
+      "src": "/blog/schedules-attendance.webp",
       "alt": "TrackOwl attendance and schedule view exported to Google Calendar, Outlook, and Apple Calendar",
       "caption": "One-click RFC 5545 .ics export opens natively in Google Calendar, Microsoft Outlook, and Apple Calendar."
     },
@@ -6269,7 +6269,7 @@
           },
           {
             "type": "figure",
-            "src": "/blog/calendar-attendance.png",
+            "src": "/blog/calendar-attendance.webp",
             "alt": "TrackOwl Calendar attendance overview matching exported .ics work sessions",
             "caption": "Exported .ics files preserve exact start/end UTC timestamps, member names, and project labels."
           }

@@ -21,7 +21,7 @@ Understanding how to use the **Notifications** feature is essential for maximizi
 3. Select **Org Settings** (`/dashboard/settings`), then the **Notifications** tab: Inactivity Alerts and Cap Threshold Alerts.
 
 
-![Notifications under Org Settings: inactivity alerts and cap threshold alerts.](/support/org-settings-notifications.png)
+![Notifications under Org Settings: inactivity alerts and cap threshold alerts.](/support/org-settings-notifications.webp)
 ***Notifications** under Org Settings: inactivity alerts and cap threshold alerts.*
 
 ---
