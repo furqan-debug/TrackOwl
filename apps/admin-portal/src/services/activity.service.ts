@@ -1,5 +1,37 @@
 import { supabase } from '../lib/supabase';
 import { fetchAllActivitySamples } from '../lib/dataUtils';
+import type { ActivitySample, AppSupabaseClient } from '../types';
+
+export interface ActivityMemberRef {
+    id: string;
+    auth_user_id?: string | null;
+    full_name?: string;
+    email?: string;
+    avatar_url?: string | null;
+    idle_limit?: number | null;
+}
+
+export interface ScreenshotEntry {
+    id: number;
+    session_id: string;
+    recorded_at: string;
+    file_url: string;
+    user_id?: string;
+}
+
+interface RawAppUsageRow {
+    app: string;
+    raw_app: string;
+    domain: string;
+    window_title: string;
+    count: number;
+}
+
+interface SessionActivityStatsRow {
+    session_id: string;
+    duration_mins?: number | string;
+    sample_count?: string;
+}
 
 export interface AppEntry {
     app: string;
@@ -19,8 +51,8 @@ export interface DomainEntry {
 }
 
 export interface ActivityData {
-    samples: any[];
-    screenshots: any[];
+    samples: ActivitySample[];
+    screenshots: ScreenshotEntry[];
     sessionMinutes: number;
     hasMoreScreenshots: boolean;
 }
@@ -54,7 +86,7 @@ export const activityService = {
         organizationId: string,
         start: string,
         end: string,
-        members: any[],
+        members: ActivityMemberRef[],
         selectedMemberId: string
     ): Promise<AppEntry[]> {
         const minifiedMembers = members.map(m => ({ id: m.id, auth_user_id: m.auth_user_id, idle_limit: m.idle_limit }));
@@ -68,8 +100,9 @@ export const activityService = {
             return [];
         }
 
+        const rows = data as RawAppUsageRow[];
         let total = 0;
-        const mapped = data.map((r: any) => {
+        const mapped = rows.map((r) => {
             total += r.count;
             return {
                 ...r,
@@ -77,17 +110,17 @@ export const activityService = {
             };
         });
 
-        return mapped.map((r: any) => ({
+        return mapped.map((r) => ({
             ...r,
             percent: total > 0 ? (r.count / total) * 100 : 0
-        })).sort((a: any, b: any) => b.count - a.count);
+        })).sort((a, b) => b.count - a.count);
     },
 
     async fetchDomains(
         organizationId: string,
         start: string,
         end: string,
-        members: any[],
+        members: ActivityMemberRef[],
         selectedMemberId: string
     ): Promise<{ domains: DomainEntry[], hourlyData: { hour: string; count: number }[] }> {
         const selectedMember = members.find(m => m.id === selectedMemberId);
@@ -120,7 +153,7 @@ export const activityService = {
         }
 
         const rawSamples = await fetchAllActivitySamples(
-            supabase as any,
+            supabase as unknown as AppSupabaseClient,
             start,
             end,
             'session_id, domain, window_title, recorded_at',
@@ -128,13 +161,13 @@ export const activityService = {
         );
 
         const sessionIdsSet = new Set(sessionIds);
-        const data = (rawSamples || []).filter((r: any) => {
-            if (!sessionIdsSet.has(r.session_id)) return false;
+        const data = (rawSamples || []).filter((r) => {
+            if (!r.session_id || !sessionIdsSet.has(r.session_id)) return false;
             return (r.domain || '').trim() !== '' || (r.window_title || '').trim() !== '';
         });
 
-        const minuteMap = new Map<string, any>();
-        data.forEach((s: any) => {
+        const minuteMap = new Map<string, ActivitySample>();
+        data.forEach((s) => {
             const minute = `${s.session_id}_${new Date(s.recorded_at).toISOString().substring(0, 16)}`;
             minuteMap.set(minute, s);
         });
@@ -143,7 +176,7 @@ export const activityService = {
         const domainMap: Record<string, number> = {};
         const hourMap: Record<number, number> = {};
 
-        uniqueData.forEach((row: any) => {
+        uniqueData.forEach((row) => {
             const domainVal = (row.domain || '').trim();
             const displayUrl = domainVal !== '' ? domainVal : (row.window_title || '').trim();
             if (!displayUrl) return;
@@ -175,7 +208,7 @@ export const activityService = {
         organizationId: string,
         start: string,
         end: string,
-        members: any[],
+        members: ActivityMemberRef[],
         selectedMemberId: string,
         screenshotLimit: number
     ): Promise<ActivityData> {
@@ -210,7 +243,7 @@ export const activityService = {
 
         const [rawActData, { data: ssData, count: totalSS }, { data: statsData }] = await Promise.all([
             fetchAllActivitySamples(
-                supabase as any,
+                supabase as unknown as AppSupabaseClient,
                 start,
                 end,
                 'id, session_id, recorded_at, mouse_clicks, key_presses, app_name, window_title, idle, activity_percent',
@@ -236,6 +269,7 @@ export const activityService = {
             return new Date(normalized).getTime();
         };
 
+        const statsList = (statsData || []) as SessionActivityStatsRow[];
         const mins = sessions.reduce((acc, s) => {
             const startedAtMs = parseDbTimestamp(s.started_at) || new Date(s.started_at).getTime();
             
@@ -245,18 +279,18 @@ export const activityService = {
                 return acc;
             }
 
-            const stats = (statsData || []).find((st: any) => st.session_id === s.id);
+            const stats = statsList.find((st) => st.session_id === s.id);
             const durationMins = stats && stats.duration_mins !== undefined ? Number(stats.duration_mins) : (stats ? parseInt(stats.sample_count || '0') : 0);
             
             return acc + durationMins;
         }, 0);
 
         const sessionIdsSet = new Set(sessionIds);
-        const filteredSamples = (rawActData || []).filter((s: any) => sessionIdsSet.has(s.session_id));
+        const filteredSamples = (rawActData || []).filter((s) => s.session_id && sessionIdsSet.has(s.session_id));
 
         return {
             samples: filteredSamples,
-            screenshots: ssData || [],
+            screenshots: (ssData || []) as ScreenshotEntry[],
             sessionMinutes: mins,
             hasMoreScreenshots: (totalSS || 0) > screenshotLimit
         };
@@ -265,7 +299,7 @@ export const activityService = {
     async fetchBlockRecords(
         organizationId: string,
         dateStr: string,
-        members: any[],
+        members: ActivityMemberRef[],
         selectedMemberId: string = 'all',
         options?: {
             isScoped?: boolean;
@@ -288,7 +322,7 @@ export const activityService = {
 
             let query = supabase
                 .from('block_records')
-                .select('*')
+                .select('id, session_id, organization_id, user_id, business_date, block_start, block_end, active_seconds, activity_percent, is_productive, credited, mouse_clicks, key_presses, app_name, domain, is_offline, created_at')
                 .eq('organization_id', organizationId)
                 .eq('business_date', dateStr)
                 .order('block_start', { ascending: false });
@@ -327,17 +361,19 @@ export const activityService = {
             }
 
             // Map member details to each block record
-            const memberMap = new Map<string, any>();
+            const memberMap = new Map<string, ActivityMemberRef>();
             members.forEach(m => {
                 if (m.id) memberMap.set(m.id, m);
                 if (m.auth_user_id) memberMap.set(m.auth_user_id, m);
             });
 
+            const rows = (data || []) as Omit<BlockRecordEntry, 'member'>[];
+
             // For admins (not scoped), if any block's user_id wasn't in members list (e.g. inactive member),
             // fetch their details to prevent "Unknown Member"
             if (!isScoped) {
-                const missingUserIds = (data || [])
-                    .map((b: any) => b.user_id)
+                const missingUserIds = rows
+                    .map((b) => b.user_id)
                     .filter((uid: string) => uid && !memberMap.has(uid));
 
                 if (missingUserIds.length > 0) {
@@ -356,17 +392,27 @@ export const activityService = {
 
             // For scoped users, only display blocks matching an allowed member
             const validBlocks = isScoped
-                ? (data || []).filter((b: any) => memberMap.has(b.user_id))
-                : (data || []);
+                ? rows.filter((b) => memberMap.has(b.user_id))
+                : rows;
 
-            return validBlocks.map((b: any) => ({
-                ...b,
-                member: memberMap.get(b.user_id) || {
-                    id: b.user_id,
-                    full_name: 'Member',
-                    email: ''
-                }
-            }));
+            return validBlocks.map((b) => {
+                const m = memberMap.get(b.user_id);
+                return {
+                    ...b,
+                    member: m
+                        ? {
+                              id: m.id,
+                              full_name: m.full_name || 'Member',
+                              email: m.email || '',
+                              avatar_url: m.avatar_url ?? undefined,
+                          }
+                        : {
+                              id: b.user_id,
+                              full_name: 'Member',
+                              email: '',
+                          },
+                };
+            });
         } catch (err) {
             console.error('fetchBlockRecords error:', err);
             return [];
@@ -377,7 +423,7 @@ export const activityService = {
         sessionId: string,
         blockStart: string,
         blockEnd: string
-    ): Promise<{ samples: BlockMinuteSample[]; screenshots: any[] }> {
+    ): Promise<{ samples: BlockMinuteSample[]; screenshots: ScreenshotEntry[] }> {
         try {
             const [samplesRes, ssRes] = await Promise.all([
                 supabase
@@ -398,7 +444,7 @@ export const activityService = {
 
             return {
                 samples: (samplesRes.data as BlockMinuteSample[]) || [],
-                screenshots: ssRes.data || [],
+                screenshots: (ssRes.data as ScreenshotEntry[]) || [],
             };
         } catch (err) {
             console.error('fetchBlockMinuteSamples error:', err);

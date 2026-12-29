@@ -24,7 +24,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLinkedFilters } from '../lib/linkedFilters';
 
 interface ActivitySample {
-    id: number;
+    id?: string | number;
     session_id: string;
     recorded_at: string;
     mouse_clicks: number;
@@ -236,14 +236,15 @@ export function Activity() {
             // cache, where they would look right on the next visit.
             if (mySeq !== requestSeqRef.current) return;
 
-            setSamples(data.samples);
+            const normalizedSamples = data.samples as unknown as ActivitySample[];
+            setSamples(normalizedSamples);
             setScreenshots(data.screenshots);
             setSessionMinutes(data.sessionMinutes);
             setHasMoreScreenshots(data.hasMoreScreenshots);
 
             // Update cache
             activityDataCache.set(cacheKey, {
-                samples: data.samples,
+                samples: normalizedSamples,
                 screenshots: data.screenshots,
                 sessionMinutes: data.sessionMinutes,
                 hasMoreScreenshots: data.hasMoreScreenshots
@@ -259,7 +260,7 @@ export function Activity() {
                 setRefreshing(false);
             }
         }
-    }, [selectedDate, selectedMemberId, members]);
+    }, [selectedDate, selectedMemberId, members, displayTimezone, organizationId, profile?.id]);
 
     // Reset pagination when filters change. Declared above the fetch effect so
     // it runs first in the same commit, and the refetch below already sees 10.

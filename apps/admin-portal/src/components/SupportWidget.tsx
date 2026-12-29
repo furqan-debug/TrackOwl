@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MessageCircle, X, Send, User } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -100,7 +100,7 @@ export function SupportWidget() {
       // Fetch messages
       const { data } = await supabase
         .from('support_messages')
-        .select('*')
+        .select('id, ticket_id, is_admin, message, created_at')
         .eq('ticket_id', activeTicketId)
         .order('created_at', { ascending: true });
         
@@ -150,14 +150,14 @@ export function SupportWidget() {
     }
   }, [ticketStatus, botMode, dbMessages]);
 
-  const allMessages = [
+  const allMessages = useMemo(() => [
     ...localMessages,
     ...dbMessages.map(m => ({
       id: m.id,
       sender: m.is_admin ? 'admin' : 'user',
       text: m.message
     }))
-  ];
+  ], [localMessages, dbMessages]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

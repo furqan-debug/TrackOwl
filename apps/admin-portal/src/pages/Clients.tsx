@@ -63,7 +63,7 @@ export function Clients() {
 
         const { data, error } = await supabase
             .from('clients')
-            .select('*')
+            .select('id, name, email, company, status, created_at')
             .order('created_at', { ascending: false });
 
         if (!error && data) {

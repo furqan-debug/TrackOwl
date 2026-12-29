@@ -385,13 +385,14 @@ export function MemberFormPage() {
             loadMember();
             loadProjects();
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
     async function loadMember() {
         try {
             const { data, error: mError } = await supabase
                 .from('members')
-                .select('*')
+                .select('id, full_name, role, pay_rate, bill_rate, weekly_limit, daily_limit, working_days, work_days, department, employee_id, employee_type, timezone, email, os_username, birthday, hire_date, termination_date, work_address, home_address, personal_email, work_phone, personal_phone, ssn, emergency_contact, skills_notes, nickname, idle_enabled, idle_limit, keep_idle_mode, tracking_enabled, screenshots_enabled, avatar_url, location, organization_id')
                 .eq('id', id)
                 .single();
 

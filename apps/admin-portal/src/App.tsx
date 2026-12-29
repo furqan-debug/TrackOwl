@@ -118,7 +118,7 @@ function AuthRedirect() {
       // Fallback for OAuth logins (which don't have a type param) or general signups
       navigate(`/dashboard${hash}`, { replace: true });
     }
-  }, []);
+  }, [navigate]);
 
   return null;
 }

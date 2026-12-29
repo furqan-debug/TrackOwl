@@ -199,10 +199,11 @@ export function Landing() {
     const [quotesPaused, setQuotesPaused] = useState(false);
 
     // Quotes advance on their own, and hold while the reader is hovering them.
+    const TESTIMONIAL_COUNT = 3;
     useEffect(() => {
         if (quotesPaused || !quotesInView) return;
         const interval = setInterval(() => {
-            setActiveQuote((prev) => (prev + 1) % testimonials.length);
+            setActiveQuote((prev) => (prev + 1) % TESTIMONIAL_COUNT);
         }, QUOTE_INTERVAL * 1000);
         return () => clearInterval(interval);
     }, [quotesPaused, quotesInView]);

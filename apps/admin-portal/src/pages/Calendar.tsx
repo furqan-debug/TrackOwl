@@ -100,6 +100,7 @@ export function Calendar() {
 
     useEffect(() => {
         if (profile?.organization_id) fetchData();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentDate, profile?.organization_id]);
 
     // Requests can overlap now that the month arrows stay on screen during a
@@ -134,8 +135,8 @@ export function Calendar() {
                 supabase.from('members').select('id, full_name').eq('organization_id', orgId),
                 // Fetch the org's full holiday list (not month-scoped) so recurring
                 // holidays can be matched against any displayed month by MM-DD.
-                supabase.from('holidays').select('*').eq('organization_id', orgId),
-                supabase.from('calendar_notes').select('*')
+                supabase.from('holidays').select('id, name, date, is_recurring, organization_id').eq('organization_id', orgId),
+                supabase.from('calendar_notes').select('id, date, note, created_by, created_at, organization_id')
                     .eq('organization_id', orgId)
                     .gte('date', monthStart)
                     .lte('date', monthEnd)
@@ -148,7 +149,7 @@ export function Calendar() {
 
             const { data: requestsData } = await supabase
                 .from('time_off_requests')
-                .select('*')
+                .select('id, member_id, start_date, end_date, type, status')
                 .eq('status', 'Approved')
                 .or(`start_date.gte.${monthStart},end_date.lte.${monthEnd}`);
 

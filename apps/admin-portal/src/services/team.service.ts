@@ -25,10 +25,28 @@ export interface Team {
     projectIds?: string[];
 }
 
+interface RawTeamRow {
+    id: string;
+    name: string;
+    description: string;
+    manager_id: string | null;
+    created_at: string;
+    members?: { full_name?: string } | null;
+    team_members?: { member_id: string; is_lead?: boolean | null }[] | null;
+    project_teams?: { project_id: string }[] | null;
+}
+
+interface RawLeadPermissionRow extends LeadPermissions {
+    member_id: string;
+}
+
+const LEAD_PERMISSION_COLS =
+    'member_id, approve_timesheets, approve_time_modifications, approve_time_off, create_schedules, manage_projects, edit_roles, view_activity, manage_financials, receive_notifications';
+
 export const teamService = {
   async fetchTeams(): Promise<Team[]> {
     const { data, error } = await supabase.from('teams').select(`
-        *, 
+        id, name, description, manager_id, created_at,
         members!teams_manager_id_fkey(full_name), 
         team_members(member_id, is_lead),
         project_teams(project_id)
@@ -36,36 +54,42 @@ export const teamService = {
 
     if (error) throw error;
 
-    return (data || []).map((t: any) => ({
-        ...t,
+    return ((data || []) as RawTeamRow[]).map((t) => ({
+        id: t.id,
+        name: t.name,
+        description: t.description,
+        manager_id: t.manager_id,
+        created_at: t.created_at,
         manager_name: t.members?.full_name,
         member_count: t.team_members?.length || 0,
-        memberIds: t.team_members?.map((tm: any) => tm.member_id) || [],
-        leadIds: t.team_members?.filter((tm: any) => tm.is_lead).map((tm: any) => tm.member_id) || [],
-        projectIds: t.project_teams?.map((pt: any) => pt.project_id) || []
+        memberIds: t.team_members?.map((tm) => tm.member_id) || [],
+        leadIds: t.team_members?.filter((tm) => tm.is_lead).map((tm) => tm.member_id) || [],
+        projectIds: t.project_teams?.map((pt) => pt.project_id) || []
     }));
   },
 
   async fetchTeamLeadPermissions(teamId: string): Promise<Record<string, LeadPermissions>> {
     const { data, error } = await supabase
         .from('team_lead_permissions')
-        .select('*')
+        .select(LEAD_PERMISSION_COLS)
         .eq('team_id', teamId);
 
     if (error) throw error;
 
     const permsMap: Record<string, LeadPermissions> = {};
-    data?.forEach((p: Record<string, unknown>) => {
-        const rest = { ...p };
-        const memberId = String(rest.member_id ?? '');
-        delete rest.id;
-        delete rest.team_id;
-        delete rest.member_id;
-        delete rest.created_at;
-        delete rest.updated_at;
-        if (memberId) {
-            permsMap[memberId] = rest as unknown as LeadPermissions;
-        }
+    ((data || []) as RawLeadPermissionRow[]).forEach((p) => {
+        if (!p.member_id) return;
+        permsMap[p.member_id] = {
+            approve_timesheets: p.approve_timesheets,
+            approve_time_modifications: p.approve_time_modifications,
+            approve_time_off: p.approve_time_off,
+            create_schedules: p.create_schedules,
+            manage_projects: p.manage_projects,
+            edit_roles: p.edit_roles,
+            view_activity: p.view_activity,
+            manage_financials: p.manage_financials,
+            receive_notifications: p.receive_notifications,
+        };
     });
 
     return permsMap;

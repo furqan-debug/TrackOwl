@@ -139,7 +139,9 @@ export function Billing() {
                     .catch(() => {}); // silent — no UX impact
             }
         }
-    }, [organization?.id, organization?.seats_purchased]);
+        // Intentionally keyed on org id / seats / stripe IDs to avoid refetch loops on unrelated state updates.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [organization?.id, organization?.seats_purchased, organization?.stripe_subscription_id, organization?.stripe_customer_id, organization?.current_period_end, organization?.settings?.target_seats]);
 
     async function fetchMemberCount() {
         const { count } = await supabase

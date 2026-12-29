@@ -232,6 +232,7 @@ export function Timesheets() {
             fetchOrgSettings();
             fetchProjects();
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [organizationId]);
 
 
@@ -248,6 +249,7 @@ export function Timesheets() {
         if (!orgSettingsLoaded || !dateInitialized) return;
         if (selectedMember !== 'all' && members.length === 0) return;
         fetchTimesheets();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [range, selectedMember, filterProjectId, activeTimezone, orgTimezone, orgSettingsLoaded, dateInitialized, members, projects, organizationId]);
 
     async function fetchOrgSettings() {

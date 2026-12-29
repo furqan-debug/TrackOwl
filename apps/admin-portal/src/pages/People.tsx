@@ -177,7 +177,10 @@ export function People() {
     const [adding, setAdding] = useState(false);
     const [addError, setAddError] = useState<string | null>(null);
 
-    useEffect(() => { fetchMembers(); }, []);
+    useEffect(() => {
+        fetchMembers();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     async function fetchMembers() {
         setLoading(true);

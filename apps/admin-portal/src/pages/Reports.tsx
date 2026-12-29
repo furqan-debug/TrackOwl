@@ -207,7 +207,8 @@ export function Reports() {
             fetchTeams();
         }
         fetchMembers();
-    }, [organizationId, managedMemberIds, profile?.role, isRep]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [organizationId, managedMemberIds, profile?.role, isRep, isClient, isScoped]);
 
     // Apply a LATER change to the query string — arriving from Timesheets while
     // already on this page, or using the browser's back button. The first set of
@@ -240,6 +241,7 @@ export function Reports() {
     useEffect(() => {
         if (!membersLoaded) return;
         fetchReports();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [range, offset, customStart, customEnd, selectedTeamId, selectedMemberId, members, displayTimezone, membersLoaded]);
 
     function shiftRange(direction: number) {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { User, Phone, Lock, Eye, EyeOff, AlertCircle, Rocket, Download, LayoutDashboard, ArrowRight, Monitor, CheckCircle2 } from 'lucide-react';
 import { WindowsLogo, AppleLogo, LinuxLogo } from '../components/ui/BrandLogos';
@@ -28,6 +28,10 @@ export function AcceptInvite() {
     // Supabase session
     const [userId, setUserId] = useState<string | null>(null);
     const [role, setRole] = useState<string>('User');
+    const stepRef = useRef(step);
+    useEffect(() => {
+        stepRef.current = step;
+    }, [step]);
 
     useEffect(() => {
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -39,7 +43,7 @@ export function AcceptInvite() {
             } else if (event === 'INITIAL_SESSION' && session) {
                 setUserId(session.user.id);
                 setStep('form');
-            } else if (!session && step === 'loading') {
+            } else if (!session && stepRef.current === 'loading') {
                 setTimeout(async () => {
                     const { data: { session: s } } = await supabase.auth.getSession();
                     if (s) {

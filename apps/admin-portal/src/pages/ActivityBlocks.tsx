@@ -154,7 +154,7 @@ export function ActivityBlocks() {
                 setRefreshing(false);
             }
         }
-    }, [organizationId, selectedDate, members, selectedMemberId, membersLoaded, isScoped, managedProjectIds]);
+    }, [organizationId, selectedDate, members, selectedMemberId, membersLoaded, isScoped, managedProjectIds, managedMemberIds]);
 
     useEffect(() => {
         if (membersLoaded) {

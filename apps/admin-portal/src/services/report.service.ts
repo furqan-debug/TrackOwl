@@ -29,6 +29,113 @@ export interface MemberFinancial {
     sessions: number;
 }
 
+export interface ReportMemberLookup {
+    id: string;
+    auth_user_id?: string | null;
+    email?: string;
+    full_name?: string;
+    pay_rate?: number | null;
+    bill_rate?: number | null;
+    timezone?: string | null;
+    idle_limit?: number | null;
+    employee_id?: string | null;
+    status?: string | null;
+}
+
+export interface DailyActivityPoint {
+    date: string;
+    activity: number;
+    minutes: number;
+}
+
+export interface AppBreakdownItem {
+    name: string;
+    value: number;
+}
+
+export interface ReportTableRow {
+    memberId: string;
+    fullName: string;
+    email: string;
+    employeeId: string;
+    dailyMins: Record<string, number>;
+    totalMins: number;
+    activityScore: number | null;
+    isDeleted: boolean;
+}
+
+export interface ReportTableData {
+    dates: string[];
+    rows: ReportTableRow[];
+}
+
+interface RawAmountOwedStat {
+    user_id: string;
+    productive_mins?: number | null;
+    last_tracked?: string | null;
+}
+
+interface RawSessionRow {
+    id: string;
+    user_id: string | null;
+    project_id?: string | null;
+    started_at: string;
+    ended_at: string | null;
+    manual?: boolean | null;
+}
+
+interface RawBlockRow {
+    business_date: string;
+    user_id: string;
+    active_seconds?: number | null;
+    credited?: boolean | null;
+    block_start: string;
+    block_end: string;
+}
+
+interface RawDailyStat {
+    date: string;
+    sample_count?: number;
+    activity_sum?: number;
+    total_minutes?: number;
+}
+
+interface RawUserDailyStat {
+    user_id: string;
+    date: string;
+    sample_count?: number;
+    activity_sum?: number;
+    total_minutes?: number;
+}
+
+interface RawAppStat {
+    app_name: string;
+    total_minutes: number;
+}
+
+interface RawAggregatedReport {
+    daily_stats?: RawDailyStat[];
+    user_daily_stats?: RawUserDailyStat[];
+    app_stats?: RawAppStat[];
+}
+
+interface RawSessionStat {
+    session_id: string;
+    last_sample_at?: string | null;
+}
+
+interface MemberRowAccumulator {
+    memberId: string;
+    fullName: string;
+    email: string;
+    employeeId: string;
+    isDeleted: boolean;
+    dailyMins: Record<string, number>;
+    totalMins: number;
+    activitySum: number;
+    activitySamples: number;
+}
+
 export const reportService = {
   async fetchAmountsOwed(start: Date): Promise<OwedRow[]> {
     const { data: members, error: memberErr } = await supabase
@@ -51,13 +158,13 @@ export const reportService = {
     }
 
     const memberMap: Record<string, { name: string; pay_rate: number }> = {};
-    members.forEach((m: any) => {
+    members.forEach((m) => {
         memberMap[m.id] = { name: m.full_name, pay_rate: m.pay_rate ?? 0 };
     });
 
-    const result: OwedRow[] = (stats || [])
-        .filter((s: any) => memberMap[s.user_id])
-        .map((s: any) => {
+    const result: OwedRow[] = ((stats || []) as RawAmountOwedStat[])
+        .filter((s) => memberMap[s.user_id])
+        .map((s) => {
             const hours = (s.productive_mins || 0) / 60;
             const payRate = memberMap[s.user_id].pay_rate;
             return {
@@ -68,7 +175,7 @@ export const reportService = {
                 amountOwed: Math.round(hours * payRate * 100) / 100,
                 lastTracked: s.last_tracked ? new Date(s.last_tracked).toLocaleDateString() : 'Never'
             };
-        }).sort((a: any, b: any) => b.amountOwed - a.amountOwed);
+        }).sort((a, b) => b.amountOwed - a.amountOwed);
 
     return result;
   },
@@ -80,7 +187,7 @@ export const reportService = {
     selectedMemberId: string;
     weekDateStrings?: string[]; // ['2026-09-14', ..., '2026-09-20'] Mon-Sun
     allowedMemberIds?: string[];
-  }): Promise<{ data: DayTotal[]; members: any[] }> {
+  }): Promise<{ data: DayTotal[]; members: ReportMemberLookup[] }> {
     const { start, end, organizationId, selectedMemberId, weekDateStrings, allowedMemberIds } = options;
 
     // Auto-terminate any ghost sessions in database based on Termination Grace Period
@@ -106,13 +213,13 @@ export const reportService = {
 
     const { data: membersData } = await membersQuery;
 
-    const members = membersData || [];
+    const members = (membersData || []) as ReportMemberLookup[];
     const allowedUserIds = allowedMemberIds
-        ? Array.from(new Set(members.flatMap((m: any) => [m.id, m.auth_user_id].filter(Boolean))))
+        ? Array.from(new Set(members.flatMap((m) => [m.id, m.auth_user_id].filter(Boolean) as string[])))
         : [];
 
     // Paginate sessions to avoid Supabase's 1000-row PostgREST cap
-    const allSessions: any[] = [];
+    const allSessions: RawSessionRow[] = [];
     const PAGE_SIZE = 1000;
     let page = 0;
     while (true) {
@@ -138,14 +245,14 @@ export const reportService = {
     }
     const sessions = allSessions;
 
-    const memberMap: Record<string, any> = {};
-    members.forEach((m: any) => {
+    const memberMap: Record<string, ReportMemberLookup> = {};
+    members.forEach((m) => {
         memberMap[m.id] = m;
         if (m.auth_user_id) memberMap[m.auth_user_id] = m;
     });
 
     const stats: Record<string, number[]> = {};
-    members.forEach((m: any) => stats[m.id] = [0, 0, 0, 0, 0, 0, 0]);
+    members.forEach((m) => stats[m.id] = [0, 0, 0, 0, 0, 0, 0]);
 
     const dateToSlot = (timestampIso: string, memberTz: string): number => {
         if (weekDateStrings && weekDateStrings.length === 7) {
@@ -158,7 +265,7 @@ export const reportService = {
     };
 
     // 1. Process manual sessions first
-    sessions.forEach((s: any) => {
+    sessions.forEach((s) => {
         if (s.manual === true) {
             const uid = s.user_id;
             const member = uid ? memberMap[uid] : null;
@@ -167,7 +274,7 @@ export const reportService = {
             const startMs = new Date(s.started_at).getTime();
             const durationHrs = (endMs - startMs) / (1000 * 60 * 60);
 
-            const dayIdx = dateToSlot(s.started_at, member.timezone);
+            const dayIdx = dateToSlot(s.started_at, member.timezone || 'UTC');
             if (dayIdx < 0) return; // session starts outside the displayed week — skip
             stats[member.id][dayIdx] += durationHrs;
         }
@@ -185,7 +292,7 @@ export const reportService = {
         blocksQuery = blocksQuery.eq('organization_id', organizationId);
     }
     if (selectedMemberId.toLowerCase() !== 'all') {
-        const selectedMember = members.find((m: any) => m.id === selectedMemberId);
+        const selectedMember = members.find((m) => m.id === selectedMemberId);
         const scopedUserIds = Array.from(new Set([selectedMember?.id, selectedMember?.auth_user_id].filter(Boolean) as string[]));
         if (scopedUserIds.length > 0) {
             blocksQuery = blocksQuery.in('user_id', scopedUserIds);
@@ -196,9 +303,9 @@ export const reportService = {
     if (blocksErr) {
         console.error("Error fetching daily totals block records:", blocksErr);
     }
-    const blocks = blocksData || [];
+    const blocks = (blocksData || []) as RawBlockRow[];
 
-    blocks.forEach((b: any) => {
+    blocks.forEach((b) => {
         const member = memberMap[b.user_id];
         if (!member) return;
         const startMs = new Date(b.block_start).getTime();
@@ -212,7 +319,7 @@ export const reportService = {
             slotIdx = weekDateStrings.indexOf(b.business_date);
         }
         if (slotIdx < 0) {
-            slotIdx = dateToSlot(b.block_start, member.timezone);
+            slotIdx = dateToSlot(b.block_start, member.timezone || 'UTC');
         }
         if (slotIdx >= 0 && slotIdx < 7 && stats[member.id]) {
             stats[member.id][slotIdx] += durHours;
@@ -221,7 +328,7 @@ export const reportService = {
 
 
     const result: DayTotal[] = Object.entries(stats).map(([uid, totals]) => ({
-        member: memberMap[uid].name,
+        member: memberMap[uid]?.full_name || 'Unknown',
         totals: totals.map(t => Math.round(t * 10) / 10),
         weeklyTotal: Math.round(totals.reduce((a, b) => a + b, 0) * 10) / 10
     })).sort((a, b) => b.weeklyTotal - a.weeklyTotal);
@@ -243,7 +350,7 @@ export const reportService = {
 
     const allowedSet = allowedMemberIds ? new Set(allowedMemberIds) : null;
     const memberMap: Record<string, { id: string; name: string; pay_rate: number; bill_rate: number }> = {};
-    (membersData || []).forEach((m: any) => {
+    ((membersData || []) as ReportMemberLookup[]).forEach((m) => {
         if (allowedSet && !allowedSet.has(m.id) && !(m.auth_user_id && allowedSet.has(m.auth_user_id))) {
             return;
         }
@@ -260,7 +367,7 @@ export const reportService = {
     });
 
     const statsMap: Record<string, { minutes: number; sessions: number }> = {};
-    (sessions || []).forEach((s: any) => {
+    ((sessions || []) as RawSessionRow[]).forEach((s) => {
         const mid = s.user_id;
         if (!mid) return;
         const info = memberMap[mid];
@@ -301,20 +408,20 @@ export const reportService = {
     organizationId?: string;
     selectedTeamId: string;
     selectedMemberId: string;
-    membersForLookup: any[];
+    membersForLookup: ReportMemberLookup[];
     orgTimezone?: string;
     isScoped?: boolean;
     managedProjectIds?: string[] | null;
   }): Promise<{
-    dailyActivityList: any[];
-    appBreakdownList: any[];
+    dailyActivityList: DailyActivityPoint[];
+    appBreakdownList: AppBreakdownItem[];
     screenshotCount: number;
     totalSessions: number;
     calculatedTotalMins: number;
     calculatedAvgActivity: number;
     totalCosts: number;
     totalBilled: number;
-    tableData: any;
+    tableData: ReportTableData;
   }> {
     const { start, end, organizationId, selectedTeamId, selectedMemberId, membersForLookup, isScoped, managedProjectIds } = options;
 
@@ -373,7 +480,7 @@ export const reportService = {
     const t0 = performance.now();
     const SESS_PAGE = 1000;
     let sessPage = 0;
-    const allSessionData: any[] = [];
+    const allSessionData: RawSessionRow[] = [];
     while (true) {
         let sessionsQuery = supabase
             .from('sessions')
@@ -424,7 +531,7 @@ export const reportService = {
         ssQuery = ssQuery.in('user_id', scopedUserIds);
     }
 
-    const orgTz = (options as any).orgTimezone || 'UTC';
+    const orgTz = options.orgTimezone || 'UTC';
 
     const t2 = performance.now();
     const sessionIds = filteredSessions.map(s => s.id);
@@ -444,9 +551,9 @@ export const reportService = {
         statsQuery
     ]);
     const t3 = performance.now();
-    const sessionStats = statsData || [];
+    const sessionStats = (statsData || []) as RawSessionStat[];
 
-    const aggregatedData = samplesResult.data as any || { daily_stats: [], user_daily_stats: [], app_stats: [] };
+    const aggregatedData = (samplesResult.data as RawAggregatedReport | null) || { daily_stats: [], user_daily_stats: [], app_stats: [] };
     const dbDailyStats = aggregatedData.daily_stats || [];
     const dbUserDailyStats = aggregatedData.user_daily_stats || [];
     const dbAppStats = aggregatedData.app_stats || [];
@@ -455,9 +562,9 @@ export const reportService = {
 
     const t4 = performance.now();
 
-    const membersMap = new Map<string, any>();
+    const membersMap = new Map<string, ReportMemberLookup>();
 
-    membersForLookup.forEach((m: any) => {
+    membersForLookup.forEach((m) => {
         membersMap.set(m.id, m);
         if (m.auth_user_id) {
             membersMap.set(m.auth_user_id, m);
@@ -468,7 +575,7 @@ export const reportService = {
     // Unrestricted roles (Owner, Admin, Viewer) can discover extra org members; scoped roles never see foreign members.
     const missingUserIds = new Set<string>();
     if (!isScoped) {
-        dbUserDailyStats.forEach((row: any) => {
+        dbUserDailyStats.forEach((row) => {
             if (!membersMap.has(row.user_id)) {
                 missingUserIds.add(row.user_id);
             }
@@ -482,7 +589,7 @@ export const reportService = {
             .in('id', Array.from(missingUserIds));
 
         if (extraMembers) {
-            extraMembers.forEach((m: any) => {
+            (extraMembers as ReportMemberLookup[]).forEach((m) => {
                 membersMap.set(m.id, m);
                 if (m.auth_user_id) membersMap.set(m.auth_user_id, m);
             });
@@ -526,7 +633,7 @@ export const reportService = {
         walkDate = `${ny}-${nm}-${nd}`;
     }
 
-    const memberRows: Record<string, any> = {};
+    const memberRows: Record<string, MemberRowAccumulator> = {};
 
     membersForLookup.forEach(m => {
         if (selectedMemberId !== 'All' && m.id !== selectedMemberId) return;
@@ -547,7 +654,7 @@ export const reportService = {
     const dateListSet = new Set(dateList);
 
     // 1. Populate dailyMap from database aggregated daily stats
-    dbDailyStats.forEach((row: any) => {
+    dbDailyStats.forEach((row) => {
         if (dateListSet.has(row.date)) {
             const sampleCount = row.sample_count || 0;
             const actSum = row.activity_sum || 0;
@@ -561,7 +668,7 @@ export const reportService = {
     });
 
     // 2. Populate memberRows and financial totals from database aggregated user daily stats
-    dbUserDailyStats.forEach((row: any) => {
+    dbUserDailyStats.forEach((row) => {
         const uid = row.user_id;
         const day = row.date;
         const sampleCount = row.sample_count || 0;
@@ -613,7 +720,7 @@ export const reportService = {
         const member = uid ? membersMap.get(uid) : null;
         if (isScoped && !member) return;
         
-        const stat = sessionStats.find((st: any) => st.session_id === sess.id);
+        const stat = sessionStats.find((st) => st.session_id === sess.id);
         const lastSampleAt = stat?.last_sample_at || null;
         
         const { endMs, isLive } = getEffectiveEnd(sess.started_at, sess.ended_at, lastSampleAt);
@@ -671,15 +778,15 @@ export const reportService = {
         };
     });
 
-    const appBreakdownList = dbAppStats.map((row: any) => ({
+    const appBreakdownList: AppBreakdownItem[] = dbAppStats.map((row) => ({
         name: row.app_name,
         value: row.total_minutes
     })).slice(0, 8);
 
     const calculatedTotalMins = Math.round(Object.values(dailyMap).reduce((sum, v) => sum + v.total_minutes, 0));
     
-    const finalRows = Object.values(memberRows)
-        .map((row: any) => ({
+    const finalRows: ReportTableRow[] = Object.values(memberRows)
+        .map((row) => ({
             memberId: row.memberId,
             fullName: row.fullName,
             email: row.email,
@@ -692,9 +799,9 @@ export const reportService = {
         .filter(row => row.totalMins > 0) 
         .sort((a, b) => b.totalMins - a.totalMins);
 
-    const activeRowsWithScore = finalRows.filter((r: any) => !r.isDeleted && r.activityScore !== null);
+    const activeRowsWithScore = finalRows.filter((r) => !r.isDeleted && r.activityScore !== null);
     const calculatedAvgActivity = activeRowsWithScore.length > 0
-        ? Math.round(activeRowsWithScore.reduce((sum: number, r: any) => sum + (r.activityScore || 0), 0) / activeRowsWithScore.length)
+        ? Math.round(activeRowsWithScore.reduce((sum: number, r) => sum + (r.activityScore || 0), 0) / activeRowsWithScore.length)
         : 0;
 
     const t5 = performance.now();

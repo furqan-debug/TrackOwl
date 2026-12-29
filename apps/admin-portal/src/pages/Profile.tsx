@@ -42,7 +42,7 @@ export function ProfilePage() {
             setPhone(profile.phone || '');
             if (profile.location) setLocation(profile.location);
         }
-    }, [profile?.id, profile?.full_name, profile?.phone, profile?.location]);
+    }, [profile]);
 
     // Detect location via IP helper
     const detectLocation = async () => {
@@ -83,6 +83,9 @@ export function ProfilePage() {
         if (!profile?.location && !location) {
             detectLocation();
         }
+        // Intentionally only re-check when profile?.location resolves; including
+        // `location` would re-trigger IP lookup when the user clears the input.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [profile?.location]);
     
 

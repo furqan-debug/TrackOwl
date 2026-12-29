@@ -59,7 +59,7 @@ export function ChangePlan() {
 
         const t = setTimeout(fetchPreview, 400);
         return () => clearTimeout(t);
-    }, [selectedPlan, selectedCycle, organization?.id, organization?.stripe_subscription_id, seats]);
+    }, [selectedPlan, selectedCycle, organization?.id, organization?.stripe_subscription_id, organization?.plan_type, organization?.subscription_period, seats]);
 
     const handleConfirm = async () => {
         setSaving(true);
