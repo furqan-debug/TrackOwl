@@ -9,6 +9,7 @@ import {
 import clsx from 'clsx';
 import type { Todo } from './types';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getInitials(nameOrEmail: string) {
     if (!nameOrEmail) {
         return '?';

@@ -17,6 +17,9 @@ export interface Session {
     effective_end?: string;
     original_started_at?: string;
     original_ended_at?: string | null;
+    isAggregated?: boolean;
+    min_start?: string;
+    max_end?: string | null;
 }
 
 export interface DailyEntry {

@@ -9,14 +9,14 @@ import {
 import clsx from 'clsx';
 import { EmptyState } from '../ui';
 import { formatDuration } from '../../lib/dataUtils';
-import { DAYS_SHORT, type DailyEntry } from './types';
+import { DAYS_SHORT, type DailyEntry, type Session } from './types';
 
 export function DailyView({ entries, selectedMember, toProperCase, onEditSession, onDeleteSession, onRowClick, isViewer }: {
     entries: DailyEntry[],
     selectedMember: string,
     toProperCase: (s: string) => string,
-    onEditSession: (s: any) => void,
-    onDeleteSession: (s: any) => void,
+    onEditSession: (s: Session) => void,
+    onDeleteSession: (s: Session) => void,
     onRowClick: (userId: string) => void,
     isViewer?: boolean
 }) {
@@ -144,8 +144,8 @@ export function DailyView({ entries, selectedMember, toProperCase, onEditSession
 
     if (!day) return <div className="flex flex-col items-center justify-center h-64"><EmptyState title="No entries found" /></div>;
 
-    const renderTimeDisplay = (s: any) => {
-        const startTime = s.isAggregated ? s.min_start : s.started_at;
+    const renderTimeDisplay = (s: Session) => {
+        const startTime = (s.isAggregated && s.min_start) ? s.min_start : s.started_at;
         const endTime = s.isAggregated ? s.max_end : (s.effective_end || s.ended_at);
 
         const start = new Date(startTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: s.display_timezone }).toLowerCase();
@@ -169,8 +169,8 @@ export function DailyView({ entries, selectedMember, toProperCase, onEditSession
         return `${start} – ${end}`;
     };
 
-    const getSessionTooltip = (s: any) => {
-        const startTime = s.isAggregated ? s.min_start : s.started_at;
+    const getSessionTooltip = (s: Session) => {
+        const startTime = (s.isAggregated && s.min_start) ? s.min_start : s.started_at;
         const endTime = s.isAggregated ? s.max_end : (s.effective_end || s.ended_at);
         const start = new Date(startTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: s.display_timezone }).toLowerCase();
         const end = s.is_active ? 'Present (Live)' : endTime ? new Date(endTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: s.display_timezone }).toLowerCase() : '...';

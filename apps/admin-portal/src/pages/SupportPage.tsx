@@ -60,6 +60,7 @@ function parseMarkdown(rawContent: string) {
   return { title, category, content, html };
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function slugify(text: string) {
   return text
     .toLowerCase()
