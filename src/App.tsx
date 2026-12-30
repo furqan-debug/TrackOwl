@@ -1120,6 +1120,11 @@ export default function App() {
   // Org-local date string ('YYYY-MM-DD') that the on-screen totals belong to,
   // used to detect the payroll day rolling over while the app stays open.
   const orgDayRef = useRef<string | null>(null);
+  // Seconds the live counter actually ticked on the org day in tickDayRef.
+  // Used by the rollover handler so a session left running through sleep is
+  // not credited with wall-clock time since midnight that was never tracked.
+  const tickDayRef = useRef<string | null>(null);
+  const tickSecsOnDayRef = useRef<number>(0);
 
   const handleManualSync = async () => {
     if (isSyncing) return;
@@ -2320,8 +2325,15 @@ export default function App() {
         // elapsed value is already correct and must not be inflated).
         const midnightMs = orgLocalToUtc(today, 'start', tz).getTime();
         const secsSinceMidnight = Math.max(0, Math.floor((getTrueServerNow().getTime() - midnightMs) / 1000));
-        sessionElapsedRef.current = Math.min(sessionElapsedRef.current, secsSinceMidnight);
-        setLiveElapsed(prev => Math.min(prev, secsSinceMidnight));
+        // Only credit seconds the counter actually ticked on the new day. Wall-clock
+        // time since midnight is wrong when the PC slept through midnight with the
+        // session still open (the counter does not tick while asleep/stalled) —
+        // that previously seeded the new day with hours that were never tracked
+        // and fired the daily limit early.
+        const tickedToday = tickDayRef.current === today ? tickSecsOnDayRef.current : 0;
+        const carried = Math.min(sessionElapsedRef.current, secsSinceMidnight, tickedToday);
+        sessionElapsedRef.current = carried;
+        setLiveElapsed(carried);
         sessionStartTodaySecsRef.current = 0;
         sessionAnchorMsRef.current = Math.max(sessionAnchorMsRef.current || midnightMs, midnightMs);
       } else {
@@ -2390,16 +2402,168 @@ export default function App() {
     isAutoTerminatingRef.current = false;
 
     let unlisten: (() => void) | null = null;
+    let lastAwakeMs = Date.now();
+    let lastAwakeElapsed = sessionElapsedRef.current;
+    let lastAwakeDay = getOrgBusinessDate(orgTimezoneRef.current || orgTimezone || 'UTC');
+
+    const triggerAutoStop = async (
+      minsElapsed: number,
+      targetSessionId?: string | null,
+      sleepWakeSnapshot?: { cutoffIso: string; preSleepElapsed: number; preSleepDay: string },
+      reasonLabel: string = 'continuous inactivity'
+    ) => {
+      if (isAutoTerminatingRef.current) return;
+      isAutoTerminatingRef.current = true;
+      absoluteIdleRef.current = 0;
+
+      console.log(`[abs-autostop] Org limit reached (${minsElapsed} min of ${reasonLabel}). Force-stopping session...`);
+
+      // Stopping is the part that matters and the guard above has already
+      // been set, so nothing in here may be allowed to throw past it. It
+      // used to: the discard went first, threw when the network was gone,
+      // and left the guard set — which meant this safety net switched
+      // itself off for the rest of the session and never fired again. A
+      // member slept through a night on a clock that kept running.
+      //
+      // So: discard what we can, stop regardless, and if even the stop
+      // fails, release the guard and let the next idle minute try again.
+      if (sleepWakeSnapshot) {
+        // OS sleep/suspend path:
+        // The 1s JS timer did NOT tick while the machine was asleep, so we must NOT
+        // call discardIdleTime(minsElapsed) -- subtracting wall-clock sleep duration
+        // would eat into real active work earned before sleep (especially when waking
+        // up offline where fetchDashboardStats cannot query Supabase).
+        // Instead, restore the exact pre-sleep elapsed counter (or 0 if the org day
+        // rolled over while asleep) and purge only post-sleep samples (>= cutoffIso).
+        const tz = orgTimezoneRef.current || orgTimezone || 'UTC';
+        const currentOrgDay = getOrgBusinessDate(tz);
+        const wokeOnNewDay = currentOrgDay !== sleepWakeSnapshot.preSleepDay;
+        const safeElapsed = wokeOnNewDay
+          ? (tickDayRef.current === currentOrgDay ? tickSecsOnDayRef.current : 0)
+          : Math.min(sessionElapsedRef.current, sleepWakeSnapshot.preSleepElapsed);
+        sessionElapsedRef.current = safeElapsed;
+        setLiveElapsed(safeElapsed);
+        setLiveIdleSeconds(0);
+
+        const activeSid = targetSessionId || sessionIdRef.current || sessionId;
+        if (activeSid) {
+          try {
+            await trackerAPI.discardIdleCache(activeSid, sleepWakeSnapshot.cutoffIso);
+          } catch (err) {
+            console.warn('[abs-autostop] Local cache post-sleep purge warning:', err);
+          }
+          // Best-effort server cleanup (non-fatal & non-throwing when offline)
+          try {
+            const sb = await getSupabase();
+            if (sb) {
+              await Promise.allSettled([
+                Promise.resolve(sb.rpc('rpc_discard_idle_samples', {
+                  p_session_id: activeSid,
+                  p_start_time: sleepWakeSnapshot.cutoffIso,
+                })),
+                sb.from('activity_samples')
+                  .delete()
+                  .eq('session_id', activeSid)
+                  .gte('recorded_at', sleepWakeSnapshot.cutoffIso),
+                sb.from('block_records')
+                  .update({ credited: false })
+                  .eq('session_id', activeSid)
+                  .gte('block_start', sleepWakeSnapshot.cutoffIso),
+              ]);
+            }
+          } catch (err) {
+            console.warn('[abs-autostop] Offline during post-sleep server cleanup; local counter & SQLite cache are clean:', err);
+          }
+        }
+      } else {
+        try {
+          await discardIdleTime(minsElapsed, false, targetSessionId || undefined);
+        } catch (err) {
+          console.error('[abs-autostop] Could not discard the idle time; stopping anyway:', err);
+        }
+      }
+
+      try {
+        await handleStop();
+      } catch (err) {
+        console.error('[abs-autostop] Force-stop failed — re-arming so the next idle sample retries:', err);
+        isAutoTerminatingRef.current = false;
+        absoluteIdleRef.current = minsElapsed;
+        return;
+      }
+
+      trackerAPI.showNotification(
+        'Session Auto-Stopped',
+        `Your tracking session was ended automatically after ${minsElapsed} minutes of ${reasonLabel}.`
+      );
+    };
+
+    // Detect OS sleep/suspend gaps: while a laptop is asleep, timers freeze and
+    // zero tracking samples fire, so sample-counting alone never reaches
+    // autoStopLimitMins. Uses local Date.now() only (zero network calls), so an
+    // internet drop / offline tracking while awake NEVER triggers this.
+    const sleepCheckInterval = setInterval(() => {
+      const nowMs = Date.now();
+      const tz = orgTimezoneRef.current || orgTimezone || 'UTC';
+      if (isAutoTerminatingRef.current || isPausedRef.current) {
+        lastAwakeMs = nowMs;
+        lastAwakeElapsed = sessionElapsedRef.current;
+        lastAwakeDay = getOrgBusinessDate(tz);
+        return;
+      }
+      const gapMins = Math.floor((nowMs - lastAwakeMs) / 60_000);
+      if (gapMins >= autoStopLimitMins) {
+        const snapshot = {
+          cutoffIso: new Date(lastAwakeMs).toISOString(),
+          preSleepElapsed: lastAwakeElapsed,
+          preSleepDay: lastAwakeDay,
+        };
+        lastAwakeMs = nowMs;
+        lastAwakeElapsed = sessionElapsedRef.current;
+        lastAwakeDay = getOrgBusinessDate(tz);
+        const currentSid = sessionIdRef.current || sessionId;
+        void triggerAutoStop(gapMins, currentSid, snapshot, 'sleep/inactivity');
+        return;
+      }
+      lastAwakeMs = nowMs;
+      lastAwakeElapsed = sessionElapsedRef.current;
+      lastAwakeDay = getOrgBusinessDate(tz);
+    }, 15_000);
 
     const setupAbsoluteIdleListener = async () => {
       unlisten = await trackerAPI.onTrackingSample(async (sample: any) => {
         // Guard: don't trigger twice or if paused / not actively tracking
         if (isAutoTerminatingRef.current) return;
-        if (isPausedRef.current) return;
+        const tz = orgTimezoneRef.current || orgTimezone || 'UTC';
+        if (isPausedRef.current) {
+          lastAwakeMs = Date.now();
+          lastAwakeElapsed = sessionElapsedRef.current;
+          lastAwakeDay = getOrgBusinessDate(tz);
+          return;
+        }
 
         // Ensure sample belongs to the current active session
         const currentSid = sessionIdRef.current || sessionId;
         if (currentSid && sample.session_id && sample.session_id !== currentSid) return;
+
+        // Also catch OS sleep wake if a sample arrives before the 15s heartbeat ticks
+        const nowMs = Date.now();
+        const sleepGapMins = Math.floor((nowMs - lastAwakeMs) / 60_000);
+        if (sleepGapMins >= autoStopLimitMins) {
+          const snapshot = {
+            cutoffIso: new Date(lastAwakeMs).toISOString(),
+            preSleepElapsed: lastAwakeElapsed,
+            preSleepDay: lastAwakeDay,
+          };
+          lastAwakeMs = nowMs;
+          lastAwakeElapsed = sessionElapsedRef.current;
+          lastAwakeDay = getOrgBusinessDate(tz);
+          await triggerAutoStop(sleepGapMins, sample.session_id || currentSid, snapshot, 'sleep/inactivity');
+          return;
+        }
+        lastAwakeMs = nowMs;
+        lastAwakeElapsed = sessionElapsedRef.current;
+        lastAwakeDay = getOrgBusinessDate(tz);
 
         // Same rule as the idle popup: any input counts, including mouse
         // movement and scrolling. Checking clicks/keypresses here would
@@ -2419,42 +2583,7 @@ export default function App() {
 
           if (absoluteIdleRef.current >= autoStopLimitMins) {
             // Org limit reached — force-stop the session regardless of keep_idle_mode
-            isAutoTerminatingRef.current = true;
-            const minsElapsed = absoluteIdleRef.current;
-            absoluteIdleRef.current = 0;
-
-            console.log(`[abs-autostop] Org limit reached (${minsElapsed} min). Force-stopping session...`);
-
-            // Stopping is the part that matters and the guard above has already
-            // been set, so nothing in here may be allowed to throw past it. It
-            // used to: the discard went first, threw when the network was gone,
-            // and left the guard set — which meant this safety net switched
-            // itself off for the rest of the session and never fired again. A
-            // member slept through a night on a clock that kept running.
-            //
-            // So: discard what we can, stop regardless, and if even the stop
-            // fails, release the guard and let the next idle minute try again.
-            try {
-              // Discard the trailing idle block before stopping so payroll is not inflated.
-              // We pass the accumulated idle minutes so the correct number of samples get purged.
-              await discardIdleTime(minsElapsed, false, sample.session_id);
-            } catch (err) {
-              console.error('[abs-autostop] Could not discard the idle time; stopping anyway:', err);
-            }
-
-            try {
-              await handleStop();
-            } catch (err) {
-              console.error('[abs-autostop] Force-stop failed — re-arming so the next idle sample retries:', err);
-              isAutoTerminatingRef.current = false;
-              absoluteIdleRef.current = minsElapsed;
-              return;
-            }
-
-            trackerAPI.showNotification(
-              'Session Auto-Stopped',
-              `Your tracking session was ended automatically after ${minsElapsed} minutes of continuous inactivity.`
-            );
+            await triggerAutoStop(absoluteIdleRef.current, sample.session_id, undefined, 'continuous inactivity');
           }
         }
       });
@@ -2463,6 +2592,7 @@ export default function App() {
     setupAbsoluteIdleListener();
 
     return () => {
+      clearInterval(sleepCheckInterval);
       if (unlisten) unlisten();
       absoluteIdleRef.current = 0;
       isAutoTerminatingRef.current = false;
@@ -2711,6 +2841,17 @@ ${note}` : heading
 
         sessionElapsedRef.current += 1;
         setLiveElapsed(sessionElapsedRef.current);
+
+        // Track seconds genuinely counted on the current org day (see rollover).
+        {
+          const tickTz = orgTimezoneRef.current || orgTimezone;
+          const tickDay = tickTz ? getOrgBusinessDate(tickTz) : null;
+          if (tickDay !== tickDayRef.current) {
+            tickDayRef.current = tickDay;
+            tickSecsOnDayRef.current = 0;
+          }
+          tickSecsOnDayRef.current += 1;
+        }
 
         
         // Limit check inside interval to avoid React re-renders
@@ -3153,12 +3294,16 @@ ${note}` : heading
       console.error('[App] stopTracking FAILED:', err);
     }
 
-    // Persist final today's elapsed seconds immediately so there is zero delay or time loss
-    const finalElapsed = sessionElapsedRef.current;
+    // Persist final today's elapsed seconds immediately so there is zero delay or time loss.
+    // Guard against stopping right after waking on a new org day before checkRollover's
+    // 10s interval has fired — never save yesterday's elapsed counter under today's date key.
+    const tzForStop = orgTimezoneRef.current || orgTimezone || 'UTC';
+    const todayKey = getOrgBusinessDate(tzForStop);
+    const finalElapsed = (orgDayRef.current !== null && orgDayRef.current !== todayKey)
+      ? (tickDayRef.current === todayKey ? tickSecsOnDayRef.current : 0)
+      : sessionElapsedRef.current;
     const stoppingProj = activeProjectRef.current || activeProject;
     if (stoppingProj && finalElapsed > 0) {
-      const tz = orgTimezoneRef.current || orgTimezone || 'UTC';
-      const todayKey = getOrgBusinessDate(tz);
       try {
         localStorage.setItem(`trackowl_today_${todayKey}_${stoppingProj.id}`, String(finalElapsed));
       } catch (_) {}
